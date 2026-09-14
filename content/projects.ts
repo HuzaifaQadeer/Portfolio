@@ -1,0 +1,727 @@
+import type { Architecture, Project } from './types'
+
+/**
+ * The projects shown on the site, ordered by `order`.
+ *
+ * Each entry drives its card on the home page and its page at /projects/<slug>.
+ * `status` is whether the build is finished; `hosting` is whether it is online.
+ * Media files live in /public and are referenced by path.
+ */
+
+export const projects: Project[] = [
+  {
+    slug: 'motiongen-ai',
+    name: 'MotionGen AI',
+    tagline: 'Script in, finished video out, with a scene review step before the final stitch.',
+    role: 'Solo — architecture, pipeline, rendering',
+    status: 'finished',
+    hosting: 'not-hosted',
+    flagship: true,
+    order: 1,
+    problem: [
+      'Making one video by hand took about a day of sourcing footage and several more hours of cutting, timing and motion work.',
+      'MotionGen AI automates the span between a finished script and a finished render.',
+    ],
+    approach: [
+      'Takes a script and builds a storyboard from it — scenes, beats, and what each beat needs on screen.',
+      'Generates the voiceover first, then aligns scene and shot timings to that audio.',
+      'Calls Source IT for stock and b-roll, so acquisition is a dependency with its own API.',
+      'Composes each scene through the Motion Graphics API — typography, transitions, camera movement.',
+      'I review the rendered scenes and can regenerate any single one before the final stitch.',
+      'Thumbnail generation and voiceover generation are usable on their own, outside the pipeline.',
+    ],
+    architecture: {
+      summary:
+        'Four stages, each ending in something reviewable. Scenes render as independent units, so regenerating one is cheap; the final stitch runs only after the set is approved.',
+      layers: [
+        {
+          title: 'Script & storyboard',
+          subtitle: 'Understanding the input',
+          items: ['Scene and beat segmentation', 'Visual intent per beat', 'Narration text per scene'],
+        },
+        {
+          title: 'Asset assembly',
+          subtitle: 'Voice and footage',
+          items: [
+            'Voiceover generation',
+            'Timing alignment against the generated audio',
+            'Footage and stills requested from Source IT',
+            'Attribution metadata carried through with each clip',
+          ],
+        },
+        {
+          title: 'Scene render',
+          subtitle: 'Motion Graphics API',
+          items: [
+            'Each scene rendered as an independent unit',
+            'Motion graphics, transitions, camera movement',
+            'Scene-level regeneration on review',
+          ],
+          highlight: true,
+        },
+        {
+          title: 'Review & final stitch',
+          subtitle: 'The human step',
+          items: [
+            'I watch the rendered scenes',
+            'Regenerate individual scenes without disturbing the rest',
+            'Stitch and export once the set is approved',
+          ],
+        },
+      ],
+    },
+    decisions: [
+      {
+        choice: 'Render every scene as an independent unit',
+        alternative: 'Render the whole video as one continuous timeline',
+        rationale:
+          'A scene that comes out wrong is regenerated on its own instead of forcing a full re-render. The cost is a stitch stage that has to hold continuity across separately rendered scenes, plus storage for every intermediate scene file.',
+      },
+      {
+        choice: 'Keep a human review gate before the final stitch',
+        alternative: 'Run unattended end to end, the way Documentary Studio does',
+        rationale:
+          'A bad scene is caught before the video is published. The cost is that the pipeline stops and waits on me, so throughput is capped by how fast I can watch scenes.',
+      },
+      {
+        choice: 'Call Source IT for footage instead of sourcing inside this pipeline',
+        alternative: 'Keep acquisition logic in MotionGen AI',
+        rationale:
+          'Acquisition is maintained in one place and Documentary Studio reuses it. The cost is a network dependency: when Source IT is rate-limited or down, MotionGen AI stalls.',
+      },
+    ],
+    constraints: [
+      {
+        limit: 'Scene and shot timings cannot be fixed before the narration audio exists.',
+        mechanism: 'The voiceover is generated first and every timing is aligned to that audio.',
+      },
+    ],
+    stack: [
+      'Motion Graphics API',
+      'Source IT',
+      'Remotion',
+    ],
+    metrics: [],
+    media: [
+      {
+        kind: 'video',
+        src: '/motiongen-ai/sample-1.mp4',
+        poster: '/motiongen-ai/sample-1-poster.jpg',
+        alt: 'Sample video made with MotionGen AI: a short history documentary about Project Acoustic Kitty',
+        caption: 'Sample output: history documentary',
+      },
+      {
+        kind: 'video',
+        src: '/motiongen-ai/sample-2.mp4',
+        poster: '/motiongen-ai/sample-2-poster.jpg',
+        alt: 'Sample video made with MotionGen AI: a gardening explainer',
+        caption: 'Sample output: gardening explainer',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-07.png',
+        alt: 'MotionGen AI job page with all four pipeline stages complete (voiceover, scenes, stock, render), the final video and a scorecard comparing the media mix to the niche target',
+        caption: 'Job page: pipeline stages, final render and scorecard',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-01.png',
+        alt: 'MotionGen AI launch screen: script and channel on the left, look and voice settings on the right, and a choice between reviewing scenes first or rendering straight through',
+        caption: 'Launch screen',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-04.png',
+        alt: 'Jobs list showing 30 pipeline runs with per-stage progress',
+        caption: 'Jobs',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-05.png',
+        alt: 'Niches screen: templates that set scene logic, media mix, matching and sourcing for each video format',
+        caption: 'Niches',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-06.png',
+        alt: 'Channels screen: each channel picks a niche and sets its own style defaults, voice and pacing',
+        caption: 'Channels',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-03.png',
+        alt: 'Image Studio: generating and testing AI images with the models the pipeline uses',
+        caption: 'Image Studio',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-02.png',
+        alt: 'Image Studio with the stock model selected',
+        caption: 'Image Studio, stock model',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-08.png',
+        alt: 'A job in progress, waiting on the render stage',
+        caption: 'Job in progress',
+      },
+      {
+        kind: 'image',
+        src: '/motiongen-ai/ui-09.png',
+        alt: 'Launch screen in light theme',
+        caption: 'Launch screen, light theme',
+      },
+    ],
+    links: [],
+    repo: 'private',
+    dependsOn: ['source-it', 'motion-graphics-api'],
+  },
+
+  {
+    slug: 'source-it',
+    name: 'Source IT',
+    tagline: 'One API for footage and asset sourcing across licensed and public-domain libraries.',
+    role: 'Solo — API, queueing layer, front end',
+    status: 'finished',
+    hosting: 'hosted',
+    flagship: true,
+    order: 2,
+    problem: [
+      'Sourcing b-roll by hand for one video took close to a day: several libraries searched in turn, licenses checked one at a time, credits tracked manually.',
+      'Source IT collapses that into a single request, and it is now the acquisition layer under both pipelines.',
+    ],
+    approach: [
+      'One normalized response shape across Pexels, Pixabay, licensed search-engine results, the Internet Archive and the U.S. National Archives (NARA).',
+      'Attribution metadata travels with every clip: source, license and credit line.',
+      'A queueing system tuned against per-source rate limits — prioritization, per-provider backoff, retries that do not stampede.',
+      'Deduplication across providers, so one asset surfacing in three libraries collapses into one result.',
+      'Partial fetching: the system pulls only the bytes it needs to judge a candidate, which bounds bandwidth and storage as volume grows.',
+      'A small standalone front end sits on the same API for hand searching. The service runs on AWS.',
+    ],
+    architecture: {
+      summary:
+        'Three layers. Adapters speak each library’s own API, a scheduling and deduplication core decides what is worth fetching, and one normalized surface is what MotionGen AI and the front end call.',
+      layers: [
+        {
+          title: 'Provider adapters',
+          subtitle: 'Licensed and public-domain sources',
+          items: [
+            'Pexels',
+            'Pixabay',
+            'Licensed search-engine results',
+            'Internet Archive',
+            'U.S. National Archives (NARA)',
+          ],
+        },
+        {
+          title: 'Core',
+          subtitle: 'Queueing, deduplication, fetching',
+          items: [
+            'Per-provider rate limiting and backoff',
+            'Priority queue with retries',
+            'Cross-provider deduplication',
+            'Partial fetching to bound bandwidth and storage',
+          ],
+          highlight: true,
+        },
+        {
+          title: 'API surface',
+          subtitle: 'One normalized response',
+          items: [
+            'Same response shape regardless of source',
+            'Attribution metadata per clip',
+            'Consumed by MotionGen AI and by the standalone front end',
+          ],
+        },
+      ],
+    },
+    decisions: [
+      {
+        choice: 'Extract sourcing into its own service with its own API',
+        alternative: 'Keep it as a module inside MotionGen AI',
+        rationale:
+          'Manual sourcing cost about a day of b-roll work per video, and both pipelines needed the same thing. The cost is a second service to deploy, monitor and hold provider credentials for, plus a network hop on every asset request.',
+      },
+      {
+        choice: 'Fetch only part of a candidate file before deciding on it',
+        alternative: 'Download every candidate in full and evaluate it locally',
+        rationale:
+          'Bandwidth and storage stay bounded as request volume grows. The cost is that a candidate is judged on partial data, so some clips are rejected on evidence a full download would have contradicted.',
+      },
+      {
+        choice: 'One normalized response shape across every provider',
+        alternative: 'Pass each library’s native response straight through to the caller',
+        rationale:
+          'Callers never branch on which library a clip came from. The cost is that provider-specific fields are dropped in normalization, and a new library cannot be used at all until an adapter is written for it.',
+      },
+    ],
+    constraints: [
+      {
+        limit: 'Every provider enforces its own rate limits, and they do not agree with each other.',
+        mechanism: 'Per-provider backoff behind a priority queue, with retries spread rather than bunched.',
+      },
+      {
+        limit: 'A clip cannot be used without its license and credit line.',
+        mechanism: 'Attribution metadata is part of the response, attached to each clip.',
+      },
+    ],
+    stack: [
+      'HTTP API',
+      'AWS',
+    ],
+    metrics: [],
+    media: [],
+    links: [],
+    repo: 'private',
+    calledBy: ['motiongen-ai'],
+  },
+
+  {
+    slug: 'motion-graphics-api',
+    name: 'Motion Graphics API',
+    tagline: '80+ hand-built motion-graphics components, tested one by one and served behind an API.',
+    role: 'Solo — component library and API',
+    status: 'finished',
+    hosting: 'not-hosted',
+    flagship: true,
+    order: 3,
+    problem: [
+      'Every video needed the same visual vocabulary — maps, animated typography, charts, parallax, diagrams, camera moves — and I kept rebuilding pieces of it inside whichever project needed it that week.',
+      'The components are now built once and served behind an API that any pipeline can call.',
+    ],
+    approach: [
+      'Over 80 components built on Remotion, each hand-built and individually tested.',
+      'Families cover maps, typography, parallax, diagrams, charts and camera movement.',
+      'Every component takes structured props, so an orchestrator composes a scene without knowing how a component draws itself.',
+      'Exposed as an API rather than imported as a library, so MotionGen AI and Documentary Studio share one render layer.',
+      'Consumes assets from Source IT, so a component can request footage instead of being handed a file path.',
+    ],
+    architecture: {
+      summary:
+        'Components sit behind a props contract, the contract sits behind an HTTP surface, and both pipelines render through that surface. Nothing calls a component directly.',
+      layers: [
+        {
+          title: 'Component families',
+          subtitle: '80+ Remotion components',
+          items: [
+            'Maps',
+            'Animated typography',
+            'Parallax',
+            'Diagrams',
+            'Charts',
+            'Camera movement',
+          ],
+        },
+        {
+          title: 'Props contract',
+          subtitle: 'How a scene is described',
+          items: [
+            'Every component takes structured props',
+            'A caller composes a scene without knowing how it draws',
+            'Assets requested from Source IT rather than passed as file paths',
+          ],
+          highlight: true,
+        },
+        {
+          title: 'API surface',
+          subtitle: 'Served, not imported',
+          items: [
+            'Render requested over HTTP',
+            'One deployed version of the library at a time',
+            'Individually tested components behind it',
+          ],
+        },
+        {
+          title: 'Consumers',
+          subtitle: 'Both orchestration pipelines',
+          items: [
+            'MotionGen AI — scene render, then human review',
+            'Documentary Studio — scene render inside an unattended run',
+          ],
+        },
+      ],
+    },
+    decisions: [
+      {
+        choice: 'Serve the components over an API',
+        alternative: 'Publish them as a package each pipeline imports and pins',
+        rationale:
+          'Both pipelines render against one deployed version instead of drifting to different ones. The cost is that every render is a network call, and the API is a single point of failure for both products at once.',
+      },
+      {
+        choice: 'Hand-build and individually test each component',
+        alternative: 'Generate variants from a handful of parameterised templates',
+        rationale:
+          'Each family behaves the way that family needs to. The cost is that 80+ components are 80+ things to maintain, and adding a family is days of work instead of a config entry.',
+      },
+      {
+        choice: 'Components read structured props only',
+        alternative: 'Let a component read the script or scene context itself',
+        rationale:
+          'An orchestrator can compose a scene without knowing how anything draws. The cost is that the props contract has to be versioned: changing one component’s props breaks every caller of it.',
+      },
+    ],
+    constraints: [],
+    stack: ['Remotion', 'React', 'TypeScript', 'HTTP API'],
+    metrics: [],
+    media: [
+      // Shoot one reel cutting between families rather than six separate loops:
+      // maps, typography, diagrams, camera.
+    ],
+    links: [],
+    repo: 'private',
+    calledBy: ['motiongen-ai'],
+  },
+
+  {
+    slug: 'documentary-studio',
+    name: 'Documentary Studio',
+    tagline: 'Fully automated video production for formats that do not need a review pass.',
+    role: 'Solo — pipeline and niche templates',
+    status: 'unfinished',
+    hosting: 'not-hosted',
+    flagship: true,
+    order: 4,
+    problem: [
+      'MotionGen AI stops and waits for a person to review every scene.',
+      'Documentary Studio runs the same shape of pipeline with no review gate anywhere, for formats where run count matters more than a second pass.',
+    ],
+    approach: [
+      'Zero human steps: input to finished video with no review gate to wait on.',
+      'Hard-coded niche templates rather than a general-purpose renderer, so an unattended run stays inside a visual grammar checked in advance.',
+      'Niches so far: AI-visual story formats, revenge stories, romance, painted history, 1900s history and stickman explainers.',
+      'For some niches it generates the thumbnail as part of the same run.',
+      'Self-contained: its own narrow sourcing lookup, and assembly in FFmpeg rather than through the Motion Graphics API. It shares no services with MotionGen AI.',
+      'Hyper Frames handles the small amount of motion work the templates call for.',
+      'Wall clock and compute per finished video are what the templates exist to keep predictable.',
+    ],
+    architecture: {
+      summary:
+        'The niche template decides everything downstream. Pick a template, fill it, render, package, with no point at which the pipeline stops to ask a person a question.',
+      layers: [
+        {
+          title: 'Template selection',
+          subtitle: 'The niche sets the grammar',
+          items: [
+            'Fixed structure per niche',
+            'Visual and pacing rules baked in',
+            'Thumbnail rules where the niche has them',
+          ],
+        },
+        {
+          title: 'Generation',
+          subtitle: 'Script, voice, visuals',
+          items: ['Script and scene breakdown', 'Voiceover', 'Visuals chosen within the template'],
+        },
+        {
+          title: 'Render & package',
+          subtitle: 'FFmpeg, with Hyper Frames for motion',
+          items: [
+            'Scene assembly and stitch in FFmpeg',
+            'Hyper Frames for the motion the template calls for',
+            'Automatic thumbnail for supported niches',
+          ],
+          highlight: true,
+        },
+        {
+          title: 'Run loop',
+          subtitle: 'No review gate',
+          items: [
+            'Runs end to end without a human step',
+            'Quality control lives in the template',
+            'The deliberate opposite of MotionGen AI',
+          ],
+        },
+      ],
+    },
+    decisions: [
+      {
+        choice: 'No human review anywhere in the run',
+        alternative: 'MotionGen AI’s scene-review gate before the final stitch',
+        rationale:
+          'A run finishes without waiting on a person, so run count is limited by compute rather than by my attention. The cost is that a bad scene ships: nothing catches it after the fact, so everything has to be enforced before the run starts.',
+      },
+      {
+        choice: 'A hard-coded template per niche',
+        alternative: 'One general-purpose renderer driven by whatever the script asks for',
+        rationale:
+          'An unattended run stays inside a visual grammar that was checked in advance. The cost is that every new niche needs a template written by hand, and a script that does not fit an existing template has nowhere to go.',
+      },
+      {
+        choice: 'Keep it self-contained: FFmpeg assembly and its own narrow sourcing lookup',
+        alternative: 'Call Source IT and the Motion Graphics API the way MotionGen AI does',
+        rationale:
+          'The templates need a small, fixed set of shots and simple assembly, so a general sourcing API and a full motion-graphics renderer are more machinery than the job needs. The cost is duplicated sourcing code and no shared fix between the two products.',
+      },
+    ],
+    constraints: [
+      {
+        limit: 'Nothing between input and output stops for a person, so there is no place to correct a run.',
+        mechanism: 'Quality rules live in the niche template and are fixed before the run starts.',
+      },
+    ],
+    stack: [
+      'FFmpeg',
+      'Hyper Frames',
+      'Built-in SERP lookup',
+    ],
+    metrics: [],
+    media: [],
+    links: [],
+    repo: 'private',
+  },
+
+  {
+    slug: 'hoop-master',
+    name: 'Hoop Master',
+    tagline: 'AI-assisted basketball training — pose-based analysis of shooting and drill form.',
+    role:
+      'Two-person final year project. I built the computer-vision and Python backend: pose analysis, form scoring and feedback. My teammate built the mobile front end and the coaching chatbot.',
+    period: 'Final year project · completed July 2025',
+    status: 'finished',
+    hosting: 'not-hosted',
+    flagship: false,
+    order: 5,
+    problem: [
+      'Personal basketball coaching is expensive and scarce, and the apps filling that gap mostly ship a drill library.',
+      'Hoop Master was our final year project at COMSATS University Islamabad: a player records a drill or a shooting rep and gets back a scored assessment of their form.',
+    ],
+    approach: [
+      'Ran MediaPipe Pose over uploaded practice video to extract per-frame joint landmarks, then derived form metrics from the landmark sequence over time.',
+      'Wrote two separate analysers — drill assessment and shooting practice — scoring each attempt against form criteria and returning specific corrections.',
+      'Returned an annotated video alongside the score, so feedback pointed at a moment in the rep the player could see.',
+      'Kept the analysis in its own Flask service behind the Node/Express API, so the mobile client never called the model directly.',
+      'Specified the system formally before building it: 36 use cases, a layered architecture, and four testing tiers — unit, functional, business-rules and integration.',
+    ],
+    architecture: {
+      summary:
+        'A layered stack that keeps the AI services isolated behind the domain API. External integrations are reachable only through the application tiers. I owned the AI services layer and the Python backend under it.',
+      layers: [
+        {
+          title: 'Presentation',
+          subtitle: 'Built by my teammate',
+          items: ['Mobile app (React Native)', 'Admin panel (Next.js)', 'Camera capture', 'Notifications'],
+        },
+        {
+          title: 'Domain services',
+          items: ['Authentication', 'User management', 'Course management', 'Social hub', 'Subscriptions'],
+        },
+        {
+          title: 'AI services',
+          subtitle: 'My work, except the chatbot',
+          items: ['Drill form analysis', 'Shooting practice analytics', 'Chatbot query handling'],
+          highlight: true,
+        },
+        {
+          title: 'Data',
+          items: ['MongoDB', 'Analytics and reporting'],
+        },
+        {
+          title: 'External integrations',
+          items: ['Cohere (NLP)', 'Wise (payments)', 'Nodemailer (email)'],
+        },
+      ],
+    },
+    decisions: [
+      {
+        choice: 'Keep pose analysis in its own Flask service behind the Node/Express API',
+        alternative: 'Run the analysis inside the Node API, or on the mobile client',
+        rationale:
+          'The mobile client never calls the model, and the Python CV work could be built and deployed on its own. The cost is a second runtime to operate and an extra hop on every analysis request.',
+      },
+      {
+        choice: 'Derive form metrics from the landmark sequence over time',
+        alternative: 'Score individual frames and average the result',
+        rationale:
+          'A rep is judged as a movement rather than as a pose. The cost is that a noisy or dropped stretch of frames corrupts the whole attempt instead of one frame of it.',
+      },
+      {
+        choice: 'Return an annotated video with the score',
+        alternative: 'Return the score and the written corrections alone',
+        rationale:
+          'The player can see the moment in the rep the feedback refers to. The cost is that every analysis has to render and store a video file, not just produce a number.',
+      },
+    ],
+    constraints: [
+      {
+        limit: 'Analysis runs on an uploaded recording, not a live camera feed.',
+        mechanism: 'The player records a rep in the app; the Flask service returns the score and annotated video afterwards.',
+      },
+    ],
+    stack: [
+      'Python',
+      'MediaPipe Pose',
+      'OpenCV',
+      'PyTorch',
+      'Flask',
+      'Node.js',
+      'Express',
+      'MongoDB',
+      'React Native',
+      'Next.js',
+    ],
+    metrics: [
+      { label: 'Team size', value: '2' },
+      { label: 'Use cases specified', value: '36' },
+      { label: 'Form analysers built', value: '2' },
+    ],
+    media: [
+      {
+        kind: 'video',
+        src: '/hoop-master/mobile-app.mp4',
+        poster: '/hoop-master/mobile-app-poster.jpg',
+        alt: 'Hoop Master mobile app walkthrough: sign-up, drills, pose-based dribbling analysis and shooting analysis results',
+        caption: 'Mobile app walkthrough, including pose-based drill and shooting analysis',
+        aspect: 'portrait',
+      },
+      {
+        kind: 'video',
+        src: '/hoop-master/admin-panel.mp4',
+        poster: '/hoop-master/admin-panel-poster.jpg',
+        alt: 'Hoop Master admin panel walkthrough: growth and revenue charts, community moderation and account settings',
+        caption: 'Admin panel walkthrough',
+      },
+      {
+        kind: 'image',
+        src: '/hoop-master/video-analyzer.jpeg',
+        alt: 'Hoop Master capture view, recording a shooting rep for analysis',
+        caption: 'Capture view — a rep is recorded here, then sent to the analysis service.',
+        aspect: 'portrait',
+      },
+      // Capture this from a real run of the analysis service, not a mock.
+      {
+        kind: 'image',
+        src: '/hoop-master/home-dashboard.jpeg',
+        alt: 'Hoop Master home dashboard showing enrolled courses and active drills',
+        caption: 'Home — enrolled courses, active drills and progress.',
+        aspect: 'portrait',
+      },
+      {
+        kind: 'image',
+        src: '/hoop-master/player-profile.jpeg',
+        alt: 'Player profile screen showing personal metrics, badges and recent activity',
+        caption: 'Athlete profile — stats, badges and shareable public portfolio.',
+        aspect: 'portrait',
+      },
+      {
+        kind: 'image',
+        src: '/hoop-master/community-feed.jpeg',
+        alt: 'Community feed showing weekly challenges and player posts',
+        caption: 'Community feed — weekly challenges and challenge attempts.',
+        aspect: 'portrait',
+      },
+      {
+        kind: 'image',
+        src: '/hoop-master/admin-dashboard.png',
+        alt: 'Admin dashboard showing user growth and content moderation overview',
+        caption: 'Admin panel — moderation, challenge scheduling and subscription management.',
+        aspect: 'square',
+      },
+    ],
+    links: [],
+    repo: 'private',
+  },
+
+  {
+    slug: 'self-hosted-video-inference',
+    name: 'Self-Hosted Video Generation',
+    tagline: 'Running open video-generation models on infrastructure I control.',
+    role: 'Solo — inference and serving',
+    status: 'unfinished',
+    hosting: 'not-hosted',
+    flagship: false,
+    order: 6,
+    problem: [
+      'Generated shots in these pipelines run through a third-party video API, so the serving stack behind them is not mine to tune.',
+      'Self-hosting moves that onto infrastructure I control. This one is in progress: I am optimizing inference, not reporting a result.',
+    ],
+    approach: [
+      'Self-host open video-generation models instead of calling a third-party API.',
+      'Working on inference optimization — FP8 quantization and serving-level optimizations.',
+      'Benchmarking on rented B200 GPUs through RunPod.',
+      'No performance claims yet. A figure gets published only once the same run repeats on a fresh machine.',
+    ],
+    decisions: [
+      {
+        choice: 'Self-host open models',
+        alternative: 'Keep calling the third-party video API',
+        rationale:
+          'Quantization and serving become things I can change. The cost is that uptime, model updates and GPU provisioning are now mine to handle, and the hosted API handled all three.',
+      },
+      {
+        choice: 'Benchmark on rented GPUs',
+        alternative: 'Buy or lease dedicated hardware',
+        rationale:
+          'The hardware is released between runs instead of sitting idle. The cost is that every benchmark starts from a cold machine and depends on whichever host the provider allocates, which makes runs harder to compare.',
+      },
+    ],
+    constraints: [
+      {
+        limit: 'Nothing here is measured yet, so no performance number is published.',
+        mechanism:
+          'The figures worth measuring are already named; each is held back until a cold-start rental reproduces it.',
+      },
+    ],
+    stack: ['RunPod', 'B200 GPUs', 'FP8 quantization'],
+    metrics: [],
+    media: [],
+    links: [],
+    repo: 'private',
+  },
+]
+
+/**
+ * The cross-project decomposition shown on the home page. Update it whenever a layer moves or a
+ * shared service appears.
+ */
+export const systemMap: Architecture = {
+  summary:
+    'Source IT and the Motion Graphics API are standalone services with their own APIs. MotionGen AI is the product built on top of them. Documentary Studio is separate: it assembles in FFmpeg and does its own narrow sourcing.',
+  layers: [
+    {
+      title: 'Acquisition',
+      subtitle: 'Source IT',
+      items: [
+        'Unified search across licensed and public-domain libraries',
+        'One normalized response shape, attribution metadata per clip',
+        'Queueing, deduplication, partial fetching',
+      ],
+    },
+    {
+      title: 'Render',
+      subtitle: 'Motion Graphics API',
+      items: [
+        '80+ hand-built Remotion components',
+        'Maps, typography, parallax, diagrams, charts, camera movement',
+        'Served over an API, so no single product owns it',
+      ],
+    },
+    {
+      title: 'Orchestration',
+      subtitle: 'MotionGen AI',
+      items: [
+        'Calls both services to take a script to a finished video',
+        'Human in the loop: scene-level regeneration before the final stitch',
+        'The only product that composes the two services',
+      ],
+      highlight: true,
+    },
+    {
+      title: 'Runs on its own',
+      subtitle: 'Documentary Studio',
+      items: [
+        'Fully automated, template-driven, no review gate',
+        'FFmpeg assembly with Hyper Frames, plus its own narrow sourcing lookup',
+        'Shares no services with the stack above',
+      ],
+    },
+  ],
+}
+
+export function getProject(slug: string): Project | undefined {
+  return projects.find((project) => project.slug === slug)
+}
+
+export const flagshipProjects: Project[] = projects
+  .filter((project) => project.flagship)
+  .sort((a, b) => a.order - b.order)

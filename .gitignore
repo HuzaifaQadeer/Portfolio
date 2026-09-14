@@ -1,0 +1,56 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+!.yarn/plugins
+!.yarn/sdks
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+Thumbs.db
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env
+.env*.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+
+# local source material (the web-ready copies live in /public)
+/HoopMaster demo/
+/motion gen ai sample videos/
+/motion gen ai ui images/
+/profile picture.jpeg
+/HoopMaster Final.pdf
+
+# CV sources (the published copy is public/Raja-Huzaifa-Qadeer-CV.pdf)
+/*.docx
+
+# Office lock and temp files
+~$*
+~WRL*.tmp

@@ -1,0 +1,325 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Dark only, deliberately — there is no light theme and no toggle.
+  Contrast against --color-bg (#0A0A0B):
+    fg     #FAFAFA  ~ 18.1:1
+    muted  #A1A1AA  ~  7.6:1   <- body copy lives here
+    faint  #808089  ~  5.0:1   <- labels and dates, small text only
+    dim    #4A4A52  ~  1.8:1   <- decorative rules and ticks, NEVER text
+    accent #FF6A3D  ~  6.0:1
+
+  `static` so every token is emitted even when it is only ever read through
+  var() from a component. Inline styles and box-shadow values are not scanned as
+  utility candidates, so --panel / --ease / --radius would otherwise be
+  tree-shaken out of the output.
+*/
+@theme static {
+  --color-bg: #0a0a0b;
+  --color-bg-raised: #101013;
+  --color-surface: #16161a;
+  --color-surface-2: #1d1d22;
+  --color-border: #26262c;
+  --color-line: #1b1b20;
+  --color-fg: #fafafa;
+  --color-muted: #a1a1aa;
+  --color-faint: #808089;
+  --color-dim: #4a4a52;
+  --color-accent: #ff6a3d;
+  --color-accent-tint: rgb(255 106 61 / 0.1);
+  --color-accent-line: rgb(255 106 61 / 0.3);
+
+  --radius: 0.5rem;
+  --ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  /*
+    Card and panel edge. A shadow ring, not `border: 1px solid` — the top inset
+    highlight plus the two drop shadows read as a light source above the page.
+  */
+  --panel:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.07),
+    inset 0 0 0 1px rgb(255 255 255 / 0.055),
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 12px 32px -12px rgb(0 0 0 / 0.6);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular,
+    "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    /* Firefox / standards scrollbar. The webkit rules below match it. */
+    scrollbar-color: var(--color-border) var(--color-bg);
+    scrollbar-width: thin;
+  }
+
+  /*
+    Tailwind v4 defaults every border to currentColor; make the hairline token
+    the default so a bare `border` utility can never paint a bright rule.
+  */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    /*
+      Required by .rule-top, which bleeds 100vw past both edges. Set on <body>,
+      not on a wrapper div: a wrapper with a non-visible overflow would become
+      the scroll container and kill `position: sticky` on the header. On <body>,
+      with an `overflow: visible` <html>, the value propagates to the viewport
+      instead, the used overflow-y stays `auto`, and the sticky header is
+      unaffected.
+    */
+    overflow-x: hidden;
+  }
+
+  /* In-page anchors (#work, #system) must not land under the header. */
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  :focus-visible {
+    outline: 2px dashed var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /*
+    Webkit scrollbar. `border: 3px solid var(--color-bg)` plus a padding-box clip
+    insets the thumb so it reads as a floating pill, not a filled gutter.
+  */
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--color-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    background-clip: padding-box;
+    border: 3px solid var(--color-bg);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-dim);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background-color: var(--color-bg);
+  }
+}
+
+/*
+  Depth layer.
+
+  One fixed element behind everything: a warm pool of accent light at the top of
+  the viewport, a two-scale grid (32px minor, 128px major), a band where the
+  major grid lines pick up the accent as if lit, and a grain pass.
+
+  A `perspective() rotateX()` grid plane was tried and rejected: rasterised 1px
+  lines pushed through a 3D transform land on sub-pixel boundaries and shimmer,
+  it degrades further at 1.25x/1.5x DPR, and it looks clean on Retina, so the
+  failure would never show up locally. This is flat, static, composited once.
+
+  Nothing here animates. A moving background would trip WCAG 2.2.2 and demand a
+  visible pause control.
+*/
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgb(255 106 61 / 0.14), transparent 70%),
+    /* Depth by light falloff: the room is lit from above, so the far floor
+       is darker. This is what makes a flat grid read as a receding plane. */
+    linear-gradient(to bottom, transparent 0%, rgb(6 6 7 / 0.2) 60%, rgb(4 4 5 / 0.46) 100%),
+    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px, 128px 128px, 128px 128px;
+  /*
+    No mask. The grid runs the full viewport, so it is present behind every
+    section rather than fading out below the first screen. The layer is fixed,
+    so the two radial gradients stay put while content scrolls past them and
+    read as a light source in the room rather than as page decoration.
+  */
+}
+
+/* The 3D cue: grid lines brighten where the light falls. */
+.bg-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(255 106 61 / 0.26) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 106 61 / 0.26) 1px, transparent 1px);
+  background-size: 128px 128px;
+  -webkit-mask-image: radial-gradient(ellipse 58% 44% at 50% 2%, #000 0%, transparent 76%);
+  mask-image: radial-gradient(ellipse 58% 44% at 50% 2%, #000 0%, transparent 76%);
+}
+
+/* Grain: kills banding on 8-bit panels. Rasterises once, then cached. */
+.bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
+  background-size: 182px;
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .bg-layer,
+  .bg-layer::before,
+  .bg-layer::after {
+    display: none;
+  }
+}
+
+/*
+  Structural spine: a full-bleed hairline across the top of a section, drawn from
+  inside the section's own box so no wrapper markup is needed. 200vw wide, pulled
+  back 100vw, then clipped by the viewport (see body overflow-x above).
+
+  Deliberately no negative z-index. A z-index:-1 pseudo-element escapes to the
+  nearest ancestor stacking context and paints before every block background, so
+  the rule would be buried under any section that fills its own bg-raised / bg.
+  Positioned with auto z-index it paints above the section background and below
+  content; at 1px on the padding edge it can never overlap text.
+*/
+.rule-top {
+  position: relative;
+}
+
+.rule-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100vw;
+  width: 200vw;
+  height: 1px;
+  background-color: var(--color-line);
+}
+
+.rule-top--strong::before {
+  background-color: var(--color-border);
+}
+
+/*
+  Scroll reveal. The content is always in the server-rendered HTML; neither class is —
+  Reveal.tsx adds `reveal` on mount, and only when an observer is there to add
+  `is-visible` afterwards. Reduced motion disables the whole effect and leaves content
+  visible. No `will-change`: opacity and transform are composited without the hint, and
+  setting it here would permanently promote every revealed element to its own layer.
+*/
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  /*
+    IntersectionObserver never runs for the print layout, so any section the reader
+    did not scroll to would otherwise print at opacity 0.
+  */
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Grid, glow and grain are decoration; they must not reach paper. */
+  .bg-layer {
+    display: none !important;
+  }
+
+  .rule-top::before,
+  .rule-top--strong::before {
+    background-color: #cccccc !important;
+  }
+
+  /*
+    Dark-only palette on paper: browsers drop background graphics by default but keep
+    author text colors, so #FAFAFA on white is ~1.05:1. Re-point the tokens instead —
+    every utility already reads them through var(). Unlayered and last in the file, so
+    it wins over the @theme output regardless of source order.
+  */
+  :root {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-bg-raised: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f4f4f5;
+    --color-border: #cccccc;
+    --color-line: #dddddd;
+    --color-fg: #111111;
+    --color-muted: #333333;
+    --color-faint: #555555;
+    --color-dim: #888888;
+    --color-accent: #a63000;
+    --color-accent-tint: rgb(166 48 0 / 0.08);
+    --color-accent-line: rgb(166 48 0 / 0.35);
+    --panel: 0 0 0 1px #cccccc;
+  }
+}
