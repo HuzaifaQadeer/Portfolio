@@ -12,7 +12,7 @@ import SectionHeading, { sectionTierClass } from '@/components/SectionHeading'
 import Tag from '@/components/Tag'
 import { isPlaceholder, TODO_LABEL } from '@/content/placeholder'
 import { profile } from '@/content/profile'
-import { getProject, overviewRepo, overviewRepos, projects } from '@/content/projects'
+import { getProject, overviewRepo, projects } from '@/content/projects'
 import type { Constraint, Decision, Project } from '@/content/types'
 
 const statusLabel: Record<Project['status'], string> = { active: 'In active development', finished: 'Finished', unfinished: 'Unfinished' }
@@ -533,15 +533,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                     {project.repoNote ? 'Email me for a walkthrough' : 'Email me to see some of it'}
                   </a>
                   .
-                  {overviewRepos ? (
-                    <>
-                      {' '}
-                      <a href={overviewRepo(project.slug)} className="link">
-                        See the public overview on GitHub
-                      </a>
-                      .
-                    </>
-                  ) : null}
+                  {' '}
+                  <a href={overviewRepo(project.slug)} className="link">
+                    See the public overview on GitHub
+                  </a>
+                  .
                 </span>
               </p>
             ) : null}

@@ -8,8 +8,7 @@ import type { Architecture, Project } from './types'
  * Media files live in /public and are referenced by path.
  */
 
-/** Turn on once the public overview repositories exist on GitHub: every project page then links to its own. */
-export const overviewRepos = false
+/** Projects with private code have a public overview: README, screenshots and decisions (made by ../showcase/build.mjs). */
 export const overviewRepo = (slug: string) => `https://github.com/HuzaifaQadeer/${slug}-overview`
 
 export const projects: Project[] = [
@@ -636,8 +635,8 @@ export const projects: Project[] = [
         aspect: 'square',
       },
     ],
-    links: [],
-    repo: 'private',
+    links: [{ label: 'Code on GitHub', href: 'https://github.com/HuzaifaQadeer/HoopMaster_FYP' }],
+    repo: 'public',
   },
 
   {
