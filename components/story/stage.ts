@@ -81,7 +81,10 @@ const PALETTE = [
 
 export type Stage = { labels: { name: string; x: number; y: number }[]; dispose: () => void; frame: (t: number) => void; resize: () => void }
 
-export function createStage(canvas: HTMLCanvasElement, video: HTMLVideoElement, input: StageInput): Stage {
+export type Area = { x: number; y: number; w: number; h: number }
+
+/** `areas`: on a phone or a small tablet, the free space beside the words of each step, in pixels; nothing on a wide screen. */
+export function createStage(canvas: HTMLCanvasElement, video: HTMLVideoElement, input: StageInput, areas: (width: number, height: number) => Area[] | null): Stage {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setClearColor(0, 0)
   const scene = new THREE.Scene()
@@ -130,13 +133,62 @@ export function createStage(canvas: HTMLCanvasElement, video: HTMLVideoElement, 
   let width = 1
   let height = 1
 
+  // a few points of every shape, enough to know how much room it takes
+  const outline = shapes.map((s, n) => {
+    const o: THREE.Vector3[] = []
+    for (let i = 0; i < COUNT; i += n === 4 ? 1 : 7) {
+      const edge = i % COLS === 0 || i % COLS === COLS - 1 || i < COLS || i >= COUNT - COLS
+      if (n !== 4 || edge) o.push(new THREE.Vector3(s.pos[i * 4], s.pos[i * 4 + 1], s.pos[i * 4 + 2]))
+    }
+    if (n === 2) AGENTS.forEach((a) => o.push(new THREE.Vector3(a.at[0], a.at[1] - a.r - 0.62, a.at[2])))
+    return o
+  })
+  type Fit = { back: number; x: number; y: number }
+  let fits: Fit[] | null = null
+  const box2 = new THREE.Box2()
+  const flat = new THREE.Vector2()
+  /** The box a shape fills on the screen, in pixels, seen from its own camera at `back` times its distance. */
+  const filled = (n: number, back: number) => {
+    from.fromArray(LOOKS[n].from)
+    to.fromArray(LOOKS[n].to)
+    camera.position.copy(from).sub(to).multiplyScalar(back).add(to)
+    camera.lookAt(to)
+    camera.updateMatrixWorld()
+    box2.makeEmpty()
+    for (const q of outline[n]) {
+      point.copy(q).project(camera)
+      box2.expandByPoint(flat.set((point.x * 0.5 + 0.5) * width, (-point.y * 0.5 + 0.5) * height))
+    }
+    return box2
+  }
+  /** As near as it can stand and still be inside its free space, then moved to the middle of it. */
+  const fit = (a: Area, n: number): Fit => {
+    let near = 0.45
+    let far = 9
+    for (let i = 0; i < 16; i++) {
+      const mid = (near + far) / 2
+      const b = filled(n, mid)
+      if (b.max.x - b.min.x <= a.w && b.max.y - b.min.y <= a.h) far = mid
+      else near = mid
+    }
+    const b = filled(n, far)
+    return { back: far, x: (b.min.x + b.max.x) / 2 - (a.x + a.w / 2), y: (b.min.y + b.max.y) / 2 - (a.y + a.h / 2) }
+  }
+
   const resize = () => {
-    width = canvas.clientWidth || 1
-    height = canvas.clientHeight || 1
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 ? 1.5 : 1.75))
-    renderer.setSize(width, height, false)
+    const w = canvas.clientWidth || 1
+    const h = canvas.clientHeight || 1
+    // (a phone says "resized" whenever its address bar slides away: nothing to do when the picture kept its size)
+    if (w !== width || h !== height) {
+      width = w
+      height = h
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 ? 2 : 1.75))
+      renderer.setSize(width, height, false)
+    }
     camera.aspect = width / height
+    camera.clearViewOffset()
     camera.updateProjectionMatrix()
+    fits = areas(width, height)?.map(fit) ?? null
   }
 
   const frame = (time: number) => {
@@ -145,13 +197,14 @@ export function createStage(canvas: HTMLCanvasElement, video: HTMLVideoElement, 
     const k = THREE.MathUtils.smootherstep(p - i, 0, 1)
     from.fromArray(LOOKS[i].from).lerp(point.fromArray(LOOKS[i + 1].from), k)
     to.fromArray(LOOKS[i].to).lerp(point.fromArray(LOOKS[i + 1].to), k)
-    const narrow = width / height < 1
     // on a wide screen the words stand on the left, so the picture is moved to the right until the film takes the whole stage
-    const aside = narrow ? 0 : 0.2 * (1 - THREE.MathUtils.smoothstep(p, 3.35, 3.95))
-    // on a phone the words stand below the picture, except at the start, where the headline is above it
-    const up = narrow ? 0.14 - 0.36 * (1 - THREE.MathUtils.smoothstep(p, 0.1, 0.9)) : 0
-    camera.setViewOffset(width, height, -width * aside, height * up, width, height)
-    const back = narrow ? 1.12 / Math.max(0.42, width / height) : Math.max(1, 1.5 / (width / height)) * (1 + 0.16 * (1 - THREE.MathUtils.smoothstep(p, 3.35, 3.95)))
+    const aside = 0.2 * (1 - THREE.MathUtils.smoothstep(p, 3.35, 3.95))
+    let back = Math.max(1, 1.6 / (width / height)) * (1 + 0.16 * (1 - THREE.MathUtils.smoothstep(p, 3.35, 3.95)))
+    if (fits) {
+      const mix = (key: keyof Fit) => THREE.MathUtils.lerp(fits![i][key], fits![i + 1][key], k)
+      back = mix('back')
+      camera.setViewOffset(width, height, mix('x'), mix('y'), width, height)
+    } else camera.setViewOffset(width, height, -width * aside, 0, width, height)
     camera.position.copy(from).sub(to).multiplyScalar(back).add(to)
     camera.position.x += input.pointerX * 0.35
     camera.position.y += input.pointerY * 0.22

@@ -46,9 +46,9 @@ function Band({ layer, index }: { layer: ArchLayer; index: number }) {
         >
           {String(index + 1).padStart(2, '0')}
         </span>
-        <p className="text-sm font-medium text-fg sm:text-base">{layer.title}</p>
+        <p className="text-base font-medium text-fg">{layer.title}</p>
         {layer.subtitle ? (
-          <p className="font-mono text-xs text-muted">{layer.subtitle}</p>
+          <p className="font-mono text-[0.8125rem] text-muted">{layer.subtitle}</p>
         ) : null}
       </div>
 
@@ -58,7 +58,7 @@ function Band({ layer, index }: { layer: ArchLayer; index: number }) {
             <li
               key={item}
               role="listitem"
-              className="flex gap-2.5 text-xs leading-relaxed text-muted sm:text-sm"
+              className="flex gap-2.5 text-sm leading-relaxed text-muted"
             >
               <span
                 aria-hidden="true"

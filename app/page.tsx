@@ -55,10 +55,10 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <Image src="/shaloom/editor.webp" alt="The shaloom editor: the steps of a film on the left, the preview in the middle, the agent chat on the right and a timeline with voice, sound and shots below." width={1600} height={1000} sizes="(min-width: 1312px) 1200px, 92vw" className="settle mt-16 w-full rounded-[var(--radius)] ring-1 ring-line" />
+          <Image src="/shaloom/editor.webp" alt="The shaloom editor: the steps of a film on the left, the preview in the middle, the agent chat on the right and a timeline with voice, sound and shots below." width={1600} height={1000} sizes="(min-width: 1312px) 1200px, 92vw" className="settle mt-10 w-full rounded-[var(--radius)] max-md:aspect-[5/4] max-md:object-cover md:mt-16 ring-1 ring-line" />
           <div className="mt-8 grid gap-8 md:grid-cols-[1.35fr_1fr]">
-            <Image src="/shaloom/styles.webp" alt="The style picker, a wall of film styles with a still from each." width={1600} height={1000} sizes="(min-width: 768px) 52vw, 92vw" className="w-full rounded-[var(--radius)] ring-1 ring-line" />
-            <Image src="/shaloom/home.webp" alt="The home screen, where a new film starts from a title." width={1600} height={1000} sizes="(min-width: 768px) 38vw, 92vw" className="drift w-full self-end rounded-[var(--radius)] ring-1 ring-line" />
+            <Image src="/shaloom/styles.webp" alt="The style picker, a wall of film styles with a still from each." width={1600} height={1000} sizes="(min-width: 768px) 52vw, 92vw" className="w-full rounded-[var(--radius)] max-md:aspect-[5/4] max-md:object-cover ring-1 ring-line" />
+            <Image src="/shaloom/home.webp" alt="The home screen, where a new film starts from a title." width={1600} height={1000} sizes="(min-width: 768px) 38vw, 92vw" className="drift w-full max-md:aspect-[5/4] max-md:object-cover self-end rounded-[var(--radius)] ring-1 ring-line" />
           </div>
         </div>
       </section>

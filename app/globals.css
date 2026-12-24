@@ -101,6 +101,13 @@
     scroll-margin-top: 0;
   }
 
+  /* sections have less room at the top on a phone: a jump must not leave the heading against the header */
+  @media (max-width: 767px) {
+    [data-tone]:not(#top) {
+      scroll-margin-top: 1.5rem;
+    }
+  }
+
   #shaloom {
     scroll-margin-top: 7rem;
   }
@@ -222,7 +229,7 @@
 .band {
   background-color: var(--color-bg);
   color: var(--color-fg);
-  padding-block: clamp(5rem, 11vw, 10rem);
+  padding-block: clamp(4rem, 11vw, 10rem);
 }
 
 h1,
@@ -289,10 +296,10 @@ h3 {
   z-index: 40;
   height: 4rem;
   color: var(--color-fg);
-  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  background-color: var(--color-bg);
   transition: background-color 0.5s, color 0.5s;
 }
-.site-header[data-over="story"] {
+.site-header[data-over="story"]:not([data-open]) {
   background-color: transparent;
 }
 
@@ -375,23 +382,76 @@ h3 {
   font-size: 0.9375rem;
 }
 
-@media (max-width: 767px) {
-  .story-hero .display {
-  font-size: clamp(2.25rem, 4.1vw, 4rem);
-}
-.story-hero {
-    top: 5.5rem;
+/* taller than wide (phones, tablets held upright): the words take the full width, the picture gets what is left (Story.tsx freeSpace) */
+@media (max-aspect-ratio: 1/1) {
+  .story-words > * {
+    width: calc(100% - 2 * clamp(1.25rem, 4vw, 3.5rem));
+  }
+  .story-hero {
+    top: clamp(4.75rem, 12svh, 9rem);
     translate: none;
-    width: calc(100% - 2.5rem);
+  }
+  .story-hero .display {
+    font-size: clamp(1.75rem, 8.6vw, 4rem);
+  }
+  .story-hero .lead {
+    margin-top: 1rem;
   }
   .story-step,
   .story-step-film {
     top: auto;
-    bottom: 9vh;
+    bottom: clamp(1.5rem, 6svh, 6rem);
     translate: none;
-    width: calc(100% - 2.5rem);
     padding: 0;
     background: none;
+  }
+  .story-step h2 {
+    font-size: clamp(1.625rem, 7.4vw, 3.25rem);
+  }
+  .story-step p {
+    max-width: 36rem;
+    margin-top: 0.75rem;
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
+    line-height: 1.5;
+  }
+  .story-labels span {
+    font-size: 0.75rem;
+  }
+}
+
+/* a phone on its side: little height, so smaller words in a column on the left */
+@media (min-aspect-ratio: 1/1) and (max-height: 559px) {
+  .story-hero,
+  .story-step,
+  .story-step-film {
+    top: calc(50% + 1.75rem);
+    bottom: auto;
+    translate: 0 -50%;
+    width: 42vw;
+    padding: 0;
+    background: none;
+  }
+  .story-hero .display {
+    font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  }
+  .story-hero .lead {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .story-hero .button {
+    min-height: 2.75rem;
+  }
+  .story-hero .lead + div {
+    margin-top: 1rem;
+  }
+  .story-step h2 {
+    font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  }
+  .story-step p {
+    margin-top: 0.625rem;
+    font-size: 1rem;
+    line-height: 1.45;
   }
   .story-labels span {
     font-size: 0.75rem;
@@ -433,9 +493,11 @@ h3 {
       animation-range: entry 0% cover 42%;
       transform-origin: 50% 100%;
     }
-    .drift {
-      animation: drift linear both;
-      animation-timeline: view();
+    @media (min-width: 768px) {
+      .drift {
+        animation: drift linear both;
+        animation-timeline: view();
+      }
     }
   }
 }

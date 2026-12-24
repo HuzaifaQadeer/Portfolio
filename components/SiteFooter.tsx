@@ -8,7 +8,7 @@ export default function SiteFooter() {
         <p>
           {profile.name}, {new Date().getFullYear()}
         </p>
-        <Link href="/credits" className="link">
+        <Link href="/credits" className="link inline-flex min-h-11 items-center">
           Credits for the films
         </Link>
       </div>

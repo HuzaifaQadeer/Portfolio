@@ -26,10 +26,10 @@ export default function Skills() {
       </div>
       <ul className="mt-10 border-t border-border" aria-live="polite">
         {mine.map((p) => (
-          <li key={p.skill} className="grid gap-x-10 gap-y-3 border-b border-border py-7 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,14rem)]">
+          <li key={p.skill} className="grid gap-x-10 gap-y-3 border-b border-border py-7 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,14rem)]">
             <h3 className="text-xl leading-snug font-semibold">{p.skill}</h3>
             <p className="max-w-2xl leading-relaxed text-muted">{p.did}</p>
-            <div>
+            <div className="md:col-start-2 lg:col-start-3">
               <Link href={p.where.href} className="link font-semibold">
                 {p.where.label}
               </Link>

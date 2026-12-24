@@ -34,6 +34,9 @@ export default function Films() {
     if (!v) return
     v.src = `/films/${next}.mp4`
     v.poster = `/films/${next}.jpg`
+    // on a phone the list is longer than the screen: bring the film that was tapped back into view
+    const r = v.getBoundingClientRect()
+    if (r.top < 64 || r.bottom > window.innerHeight) v.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     void v.play().catch(() => {})
   }
 

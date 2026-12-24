@@ -53,7 +53,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
       raf = requestAnimationFrame(tick)
       const el = root.current
       if (!el || !stage || !visible) return
-      const span = (el.offsetHeight - window.innerHeight) / 4.35
+      const span = (el.offsetHeight - (canvas.current?.clientHeight || window.innerHeight)) / 4.35
       const at = clamp((window.scrollY - el.offsetTop) / span, 0, 4)
       eased = eased < 0 ? at : eased + (at - eased) * 0.16
       if (Math.abs(at - eased) < 0.0005) eased = at
@@ -92,12 +92,30 @@ export default function Story({ children }: { children: React.ReactNode }) {
       })
     }
 
+    /** Portrait: the picture stands above the words, and below them at the start. A phone on its side: right of them. */
+    const freeSpace = (w: number, h: number) => {
+      const top = 72
+      const side = w > h
+      if (side && h >= 560) return null
+      return captions.current.map((c, i) => {
+        if (!c) return { x: 0, y: top, w, h: h / 2 }
+        if (side) {
+          const x = c.offsetLeft + c.offsetWidth + (i === 2 ? 56 : 28)
+          return { x, y: top, w: Math.max(120, w - x - 24), h: h - top - 20 }
+        }
+        const pad = i === 4 ? 0 : Math.max(i === 2 ? 28 : 22, w * 0.055)
+        const y = i === 0 ? c.offsetTop + c.offsetHeight + 28 : top
+        const end = i === 0 ? h - 28 : c.offsetTop - 24
+        return { x: pad, y, w: w - pad * 2, h: Math.max(90, end - y) }
+      })
+    }
+
     const start = async () => {
       try {
         await document.fonts.load('700 150px "Bricolage Grotesque Variable"').catch(() => {})
         const { createStage } = await import('./stage')
         if (gone || !canvas.current || !video.current) return
-        stage = createStage(canvas.current, video.current, input)
+        stage = createStage(canvas.current, video.current, input, freeSpace)
         setNames(stage.labels.map((l) => l.name))
         canvas.current.style.opacity = '1'
         raf = requestAnimationFrame(tick)
