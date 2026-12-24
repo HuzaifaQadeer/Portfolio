@@ -21,7 +21,7 @@ export const profile: Profile = {
   email: 'huzaifaqadeer13@gmail.com',
 
   summary: [
-    'I finished my BS in Software Engineering at COMSATS University Islamabad in 2025. Since then I have worked independently, building software that makes videos for YouTube channels, and running it every day.',
+    'I finished my BS in Software Engineering at COMSATS University Islamabad in 2025. Since early that year I have worked independently, building software that makes videos for YouTube channels, and running it every day.',
     'That work taught me most of what I know about agents: how to give them tools, how to check what they did, and when a person should decide instead.',
   ],
 
@@ -42,10 +42,11 @@ export const profile: Profile = {
     {
       title: 'AI and Software Developer',
       org: 'Independent, with a small group of collaborators',
-      period: 'Aug 2025 – Present',
+      period: 'Early 2025 – Present',
       points: [
         'Build and run shaloom, a desktop studio where a team of agents takes a video from a title to a finished film.',
         'Built the services before it: footage search by image similarity, a motion graphics API and a script-to-video pipeline.',
+        'Keep the running cost down: Qwen and small quantized models run locally for routine steps, and open video models on rented GPUs.',
         'Collect and analyse channel data to decide what to make next: views, video lengths and titles across 51 channels.',
       ],
     },
