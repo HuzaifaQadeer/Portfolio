@@ -15,7 +15,7 @@ export default function HomePage() {
       <Story>
         <h1 className="display">{profile.name} builds software that runs on AI agents.</h1>
         <p className="lead mt-5">
-          This line comes from a film script. Scroll, and the agents turn it into the film.
+          My main project turns a written script into a finished video. Scroll to follow one sentence from the script to the screen.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           {profile.cv ? (

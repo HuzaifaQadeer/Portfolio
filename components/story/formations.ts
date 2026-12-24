@@ -16,7 +16,7 @@ export const AGENTS = [
   { name: 'Director', at: [0, 0.35, 0], r: 0.78, n: 1100, tone: 0 },
   { name: 'Script writer', at: [-2.45, 1.8, -0.6], r: 0.42, n: 420, tone: 1 },
   { name: 'Builder', at: [2.1, 0.75, 0.5], r: 0.56, n: 640, tone: 1 },
-  { name: 'Chapter builders', at: [3.45, -0.95, -0.5], r: 0.4, n: 400, tone: 2 },
+  { name: 'Builder’s helpers', at: [3.45, -0.95, -0.5], r: 0.4, n: 400, tone: 2 },
   { name: 'Researcher', at: [3.15, 2.4, -1], r: 0.36, n: 360, tone: 2 },
   { name: 'Checker', at: [0.9, -1.95, 0.7], r: 0.42, n: 420, tone: 3 },
   { name: 'Sound designer', at: [-2.1, -1.4, 0.4], r: 0.4, n: 400, tone: 1 },

@@ -363,7 +363,7 @@ h3 {
   width: min(30rem, 70vw);
   padding: 1.25rem 1.5rem;
   border-radius: var(--radius);
-  background-color: rgb(11 14 20 / 0.82);
+  background-color: rgb(11 14 20 / 0.95);
 }
 .story-labels span {
   position: absolute;
