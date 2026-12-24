@@ -1,79 +1,69 @@
-import Link from 'next/link'
-import SectionNav, { type NavItem } from '@/components/SectionNav'
-import { isPlaceholder } from '@/content/placeholder'
-import { profile } from '@/content/profile'
+'use client'
 
-/**
- * Four destinations, in the order the site presents them.
- *
- * `sectionId` is the home-page anchor each item stands for, which is what the
- * scroll-spy reads. Order matches the order of the sections down the page, so
- * the nav doubles as a map of where you are and what is left below you.
- */
-const navItems: NavItem[] = [
-  { label: 'About', href: '/#background', sectionId: 'background' },
-  { label: 'Skills', href: '/#skills', sectionId: 'skills' },
-  { label: 'Projects', href: '/#projects', sectionId: 'projects' },
-  { label: 'System', href: '/#system', sectionId: 'system' },
-  {
-    label: 'Contact',
-    href: `mailto:${profile.email}`,
-    external: true,
-    icon: 'mail',
-    compact: true,
-  },
+import Link from 'next/link'
+import { useEffect, useRef } from 'react'
+
+const items = [
+  { label: 'Films', href: '/#films' },
+  { label: 'shaloom', href: '/#shaloom' },
+  { label: 'Skills', href: '/#skills' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Contact', href: '/#contact' },
 ]
 
-/**
- * Sticky 56px header. Server component: only the nav inside it is client code.
- *
- * No backdrop-filter. On a near-black ground a blur is invisible, and on a
- * fixed/sticky element it costs a full-viewport re-composite on every scroll
- * frame in iOS Safari. A flat 92% ground plus a hairline does the same job.
- *
- * Also deliberately free of `transform`, `filter`, `contain` and `will-change`:
- * any of those on an ancestor would re-anchor the fixed .bg-layer and silently
- * kill the page background. `position: sticky` alone does not.
- */
-export default function SiteHeader() {
-  // The wordmark is the owner's name and may still be unfilled. Show it as a
-  // dashed slot rather than letting a TODO string read as a styled brand.
-  const namePending = isPlaceholder(profile.name)
+/** The header takes the tone (light or dark) of whichever section is under it. */
+export default function SiteHeader({ name, cv }: { name: string; cv?: string }) {
+  const ref = useRef<HTMLElement>(null)
 
-  // Below 640px only the first name is drawn, so four nav items still fit on
-  // one line at 320px. The remainder stays in the DOM as screen-reader-only
-  // text (not `hidden`), so the link's accessible name is the full name at
-  // every width. Split here rather than hardcoded: profile.ts stays the one
-  // place the name is written.
-  const [firstName, ...restOfName] = profile.name.split(' ')
-  const surname = restOfName.join(' ')
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let raf = 0
+    const look = () => {
+      raf = 0
+      const under = [...document.querySelectorAll<HTMLElement>('[data-tone]')].find((s) => {
+        const r = s.getBoundingClientRect()
+        return r.top <= 40 && r.bottom > 40
+      })
+      el.classList.toggle('dark', under?.classList.contains('dark') ?? false)
+      if (under?.id === 'top') el.dataset.over = 'story'
+      else delete el.dataset.over
+    }
+    const ask = () => {
+      if (!raf) raf = requestAnimationFrame(look)
+    }
+    look()
+    // the story changes its own tone while the page stands on it
+    const watch = new MutationObserver(ask)
+    watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tone'] })
+    window.addEventListener('scroll', ask, { passive: true })
+    window.addEventListener('resize', ask)
+    return () => {
+      cancelAnimationFrame(raf)
+      watch.disconnect()
+      window.removeEventListener('scroll', ask)
+      window.removeEventListener('resize', ask)
+    }
+  }, [])
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-border bg-bg/92">
-      <div className="mx-auto flex h-full w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link
-          href="/"
-          className="group flex h-14 min-w-0 items-center focus-visible:-outline-offset-4"
-        >
-          <span
-            className={
-              namePending
-                ? 'truncate border-b border-dashed border-border text-sm font-semibold text-muted transition-colors group-hover:text-fg'
-                : 'truncate text-sm font-semibold tracking-[-0.01em] text-fg transition-colors group-hover:text-accent'
-            }
-          >
-            {namePending || !surname ? (
-              profile.name
-            ) : (
-              <>
-                {firstName}
-                <span className="sr-only sm:not-sr-only">&nbsp;{surname}</span>
-              </>
-            )}
-          </span>
+    <header ref={ref} className="site-header">
+      <div className="wrap flex h-full items-center justify-between gap-4">
+        <Link href="/" className="flex min-h-11 items-center font-display text-lg font-semibold whitespace-nowrap">
+          {name}
         </Link>
-
-        <SectionNav items={navItems} />
+        <nav aria-label="Main" className="flex items-center gap-1 text-[0.9375rem]">
+          {items.map((i) => (
+            <Link key={i.href} href={i.href} className="hidden min-h-11 items-center px-3 font-medium hover:text-accent md:flex">
+              {i.label}
+            </Link>
+          ))}
+          {cv ? (
+            <a href={cv} download className="link flex min-h-11 items-center px-3 font-semibold">
+              Get my CV
+            </a>
+          ) : null}
+        </nav>
       </div>
     </header>
   )

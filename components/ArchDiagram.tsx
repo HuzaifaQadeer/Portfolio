@@ -16,7 +16,7 @@ import type { Architecture, ArchLayer } from '@/content/types'
  * Literal by necessity: Tailwind scans source text (see Panel.tsx).
  */
 const highlightedBandClass =
-  'rounded-[var(--radius)] bg-surface [box-shadow:inset_0_1px_0_0_rgb(255_255_255/0.07),inset_0_0_0_1px_var(--color-accent),0_1px_2px_rgb(0_0_0/0.4),0_12px_32px_-12px_rgb(0_0_0/0.6)]'
+  'rounded-[var(--radius)] bg-surface [box-shadow:inset_0_0_0_2px_var(--color-accent)]'
 
 function Connector() {
   return (

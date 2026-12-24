@@ -48,7 +48,7 @@ export default function LiteYouTube({
         )}
       >
         <div className="flex items-baseline justify-between gap-3">
-          <span className="font-mono text-xs uppercase tracking-[0.08em] text-faint">
+          <span className="text-sm text-faint">
             youtube
           </span>
           <span className="font-mono text-[0.8125rem] text-faint">not added</span>

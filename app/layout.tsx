@@ -1,32 +1,21 @@
 import type { Metadata } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import { profile } from '@/content/profile'
 import { siteUrl } from '@/content/site'
+import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/instrument-sans'
 import './globals.css'
 
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-jetbrains-mono',
-})
-
 // Read from profile so the headline is written in exactly one place.
-const description = `${profile.headline} working on computer vision, video-generation pipelines and the APIs behind them, mostly in Python.`
-const title = `${profile.name} — ${profile.headline}`
+const description = profile.currently
+const title = `${profile.name}, ${profile.headline}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: title,
-    template: `%s — ${profile.name}`,
+    template: `%s, ${profile.name}`,
   },
   description,
   openGraph: {
@@ -56,7 +45,7 @@ export default function RootLayout({
   // overlay reported data-atm-ext-installed). That is not a site bug, so the warning
   // is switched off for this one element only; its children are still checked.
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en">
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased" suppressHydrationWarning>
         <a
           href="#main-content"
@@ -65,16 +54,7 @@ export default function RootLayout({
           Skip to content
         </a>
 
-        {/*
-          The depth layer: one fixed, non-interactive element painted behind the
-          whole document (see .bg-layer in globals.css). It must stay a direct
-          child of <body> and no ancestor may set `contain` — containment creates
-          a containing block for fixed descendants and would silently re-anchor
-          it to that ancestor instead of the viewport.
-        */}
-        <div className="bg-layer" aria-hidden="true" />
-
-        <SiteHeader />
+        <SiteHeader name={profile.name} cv={profile.cv} />
         <main id="main-content" className="flex-1">
           {children}
         </main>

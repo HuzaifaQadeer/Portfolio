@@ -1,56 +1,53 @@
 @import "tailwindcss";
 
 /*
-  Design tokens. Dark only, deliberately — there is no light theme and no toggle.
-  Contrast against --color-bg (#0A0A0B):
-    fg     #FAFAFA  ~ 18.1:1
-    muted  #A1A1AA  ~  7.6:1   <- body copy lives here
-    faint  #808089  ~  5.0:1   <- labels and dates, small text only
-    dim    #4A4A52  ~  1.8:1   <- decorative rules and ticks, NEVER text
-    accent #FF6A3D  ~  6.0:1
-
-  `static` so every token is emitted even when it is only ever read through
-  var() from a component. Inline styles and box-shadow values are not scanned as
-  utility candidates, so --panel / --ease / --radius would otherwise be
-  tree-shaken out of the output.
+  Design tokens. Daylight by default; `.dark` (and the scroll story, once it has gone dark) swaps the same names.
+  Checked against the ground they stand on: muted text is above 7:1 on both, faint text above 4.5:1.
 */
 @theme static {
-  --color-bg: #0a0a0b;
-  --color-bg-raised: #101013;
-  --color-surface: #16161a;
-  --color-surface-2: #1d1d22;
-  --color-border: #26262c;
-  --color-line: #1b1b20;
-  --color-fg: #fafafa;
-  --color-muted: #a1a1aa;
-  --color-faint: #808089;
-  --color-dim: #4a4a52;
-  --color-accent: #ff6a3d;
-  --color-accent-tint: rgb(255 106 61 / 0.1);
-  --color-accent-line: rgb(255 106 61 / 0.3);
+  --color-bg: #e9edf2;
+  --color-bg-raised: #dfe5ec;
+  --color-surface: #f6f8fa;
+  --color-surface-2: #ffffff;
+  --color-border: #bcc6d2;
+  --color-line: #cdd5df;
+  --color-fg: #11151c;
+  --color-muted: #3d4757;
+  --color-faint: #566172;
+  --color-dim: #a9b4c2;
+  --color-accent: #2340e8;
+  --color-accent-tint: rgb(35 64 232 / 0.08);
+  --color-accent-line: rgb(35 64 232 / 0.4);
 
-  --radius: 0.5rem;
-  --ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --radius: 0.375rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --panel: inset 0 0 0 1px var(--color-line);
 
-  /*
-    Card and panel edge. A shadow ring, not `border: 1px solid` — the top inset
-    highlight plus the two drop shadows read as a light source above the page.
-  */
-  --panel:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.07),
-    inset 0 0 0 1px rgb(255 255 255 / 0.055),
-    0 1px 2px rgb(0 0 0 / 0.4),
-    0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular,
-    "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+.dark {
+  --color-bg: #0b0e14;
+  --color-bg-raised: #10141d;
+  --color-surface: #161b26;
+  --color-surface-2: #1d2432;
+  --color-border: #313a4b;
+  --color-line: #232b39;
+  --color-fg: #f2f5f9;
+  --color-muted: #aab5c5;
+  --color-faint: #8a96a8;
+  --color-dim: #465166;
+  --color-accent: #ffb224;
+  --color-accent-tint: rgb(255 178 36 / 0.1);
+  --color-accent-line: rgb(255 178 36 / 0.45);
+  color-scheme: dark;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
 
     /* Firefox / standards scrollbar. The webkit rules below match it. */
     scrollbar-color: var(--color-border) var(--color-bg);
@@ -72,7 +69,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html:focus-within {
       scroll-behavior: smooth;
     }
   }
@@ -92,12 +89,20 @@
       instead, the used overflow-y stays `auto`, and the sticky header is
       unaffected.
     */
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* In-page anchors (#work, #system) must not land under the header. */
   [id] {
     scroll-margin-top: 6rem;
+  }
+
+  [data-tone] {
+    scroll-margin-top: 0;
+  }
+
+  #shaloom {
+    scroll-margin-top: 7rem;
   }
 
   ::selection {
@@ -106,7 +111,7 @@
   }
 
   :focus-visible {
-    outline: 2px dashed var(--color-accent);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
@@ -136,77 +141,6 @@
 
   ::-webkit-scrollbar-corner {
     background-color: var(--color-bg);
-  }
-}
-
-/*
-  Depth layer.
-
-  One fixed element behind everything: a warm pool of accent light at the top of
-  the viewport, a two-scale grid (32px minor, 128px major), a band where the
-  major grid lines pick up the accent as if lit, and a grain pass.
-
-  A `perspective() rotateX()` grid plane was tried and rejected: rasterised 1px
-  lines pushed through a 3D transform land on sub-pixel boundaries and shimmer,
-  it degrades further at 1.25x/1.5x DPR, and it looks clean on Retina, so the
-  failure would never show up locally. This is flat, static, composited once.
-
-  Nothing here animates. A moving background would trip WCAG 2.2.2 and demand a
-  visible pause control.
-*/
-.bg-layer {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  transform: translateZ(0);
-  background-color: var(--color-bg);
-  background-image:
-    radial-gradient(ellipse 70% 45% at 50% -8%, rgb(255 106 61 / 0.14), transparent 70%),
-    /* Depth by light falloff: the room is lit from above, so the far floor
-       is darker. This is what makes a flat grid read as a receding plane. */
-    linear-gradient(to bottom, transparent 0%, rgb(6 6 7 / 0.2) 60%, rgb(4 4 5 / 0.46) 100%),
-    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px),
-    linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px);
-  background-size: auto, auto, 32px 32px, 32px 32px, 128px 128px, 128px 128px;
-  /*
-    No mask. The grid runs the full viewport, so it is present behind every
-    section rather than fading out below the first screen. The layer is fixed,
-    so the two radial gradients stay put while content scrolls past them and
-    read as a light source in the room rather than as page decoration.
-  */
-}
-
-/* The 3D cue: grid lines brighten where the light falls. */
-.bg-layer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgb(255 106 61 / 0.26) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 106 61 / 0.26) 1px, transparent 1px);
-  background-size: 128px 128px;
-  -webkit-mask-image: radial-gradient(ellipse 58% 44% at 50% 2%, #000 0%, transparent 76%);
-  mask-image: radial-gradient(ellipse 58% 44% at 50% 2%, #000 0%, transparent 76%);
-}
-
-/* Grain: kills banding on 8-bit panels. Rasterises once, then cached. */
-.bg-layer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
-  background-size: 182px;
-}
-
-@media (prefers-contrast: more), (forced-colors: active) {
-  .bg-layer,
-  .bg-layer::before,
-  .bg-layer::after {
-    display: none;
   }
 }
 
@@ -277,6 +211,251 @@
   }
 }
 
+/* ---------- page furniture ---------- */
+.wrap {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.band {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  padding-block: clamp(5rem, 11vw, 10rem);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.display {
+  font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+  line-height: 1.02;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.lead {
+  max-width: 36rem;
+  color: var(--color-muted);
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 2.875rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--radius);
+  padding: 0.625rem 1.25rem;
+  font-weight: 600;
+  color: var(--color-fg);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.button:hover {
+  background-color: var(--color-fg);
+  color: var(--color-bg);
+}
+.button-main {
+  background-color: var(--color-accent);
+  color: #fff;
+  box-shadow: none;
+}
+.dark .button-main {
+  color: #11151c;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.2s;
+}
+.link:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+/* ---------- header: takes the tone of what is under it ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 4rem;
+  color: var(--color-fg);
+  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  transition: background-color 0.5s, color 0.5s;
+}
+.site-header[data-over="story"] {
+  background-color: transparent;
+}
+
+/* ---------- the scroll story ---------- */
+.story {
+  position: relative;
+  height: 720vh;
+  margin-top: -4rem;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  transition: background-color 0.9s linear, color 0.6s linear;
+}
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.story-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.story-words {
+  position: relative;
+  height: 100%;
+  pointer-events: none;
+}
+.story-words > * {
+  position: absolute;
+  pointer-events: auto;
+}
+.story-hero .display {
+  font-size: clamp(2.25rem, 4.1vw, 4rem);
+}
+.story-hero {
+  top: 50%;
+  translate: 0 -50%;
+  width: min(34rem, 39vw);
+}
+.story-step {
+  top: 50%;
+  translate: 0 -50%;
+  width: min(25rem, 32vw);
+  opacity: 0;
+  visibility: hidden;
+}
+.story-step h2 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.04;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.story-step p {
+  margin-top: 1rem;
+  color: var(--color-muted);
+  font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  line-height: 1.55;
+}
+.story-step-film {
+  top: auto;
+  bottom: 11vh;
+  translate: none;
+  width: min(30rem, 70vw);
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  background-color: rgb(11 14 20 / 0.82);
+}
+.story-labels span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 767px) {
+  .story-hero .display {
+  font-size: clamp(2.25rem, 4.1vw, 4rem);
+}
+.story-hero {
+    top: 5.5rem;
+    translate: none;
+    width: calc(100% - 2.5rem);
+  }
+  .story-step,
+  .story-step-film {
+    top: auto;
+    bottom: 9vh;
+    translate: none;
+    width: calc(100% - 2.5rem);
+    padding: 0;
+    background: none;
+  }
+  .story-labels span {
+    font-size: 0.75rem;
+  }
+}
+
+/* less motion, or no 3D: the same words beside a still of the film */
+.story-still {
+  height: auto;
+}
+.story-still .story-stage {
+  position: static;
+  height: auto;
+  padding-block: 8rem 4rem;
+}
+.story-still .story-words > * {
+  position: static;
+  translate: none;
+  opacity: 1;
+  visibility: visible;
+  width: auto;
+  max-width: 40rem;
+  margin-bottom: 3rem;
+  background: none;
+  padding: 0;
+}
+.story-poster {
+  width: min(100% - 2.5rem, 75rem);
+  margin: 0 auto 3rem;
+  border-radius: var(--radius);
+}
+
+/* ---------- app screens lean back and settle as they are scrolled in ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .settle {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+      transform-origin: 50% 100%;
+    }
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes settle {
+  from {
+    transform: perspective(1400px) rotateX(24deg) scale(0.88);
+  }
+  to {
+    transform: perspective(1400px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(5rem);
+  }
+  to {
+    transform: translateY(-3rem);
+  }
+}
+
 @media print {
   /*
     IntersectionObserver never runs for the print layout, so any section the reader
@@ -287,11 +466,6 @@
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
-  }
-
-  /* Grid, glow and grain are decoration; they must not reach paper. */
-  .bg-layer {
-    display: none !important;
   }
 
   .rule-top::before,
@@ -317,9 +491,7 @@
     --color-muted: #333333;
     --color-faint: #555555;
     --color-dim: #888888;
-    --color-accent: #a63000;
-    --color-accent-tint: rgb(166 48 0 / 0.08);
-    --color-accent-line: rgb(166 48 0 / 0.35);
+    --color-accent: #2340e8;
     --panel: 0 0 0 1px #cccccc;
   }
 }

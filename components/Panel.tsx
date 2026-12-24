@@ -35,7 +35,7 @@ export const panelFrameInnerClass =
  * class name assembled from a template literal would never be generated.
  */
 export const panelInteractiveClass =
-  'transition-[translate,box-shadow,background-color] duration-200 ease-[var(--ease)] hover:-translate-y-0.5 hover:bg-surface-2 hover:[box-shadow:inset_0_1px_0_0_rgb(255_255_255/0.07),inset_0_0_0_1px_var(--color-accent-line),0_1px_2px_rgb(0_0_0/0.4),0_12px_32px_-12px_rgb(0_0_0/0.6),var(--panel-offset,3px)_var(--panel-offset,3px)_0_0_var(--color-accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+  'transition-[translate,box-shadow,background-color] duration-200 ease-[var(--ease)] hover:-translate-y-0.5 hover:bg-surface-2 hover:[box-shadow:inset_0_0_0_1px_var(--color-accent-line)] motion-reduce:transition-none motion-reduce:hover:translate-y-0'
 
 /**
  * Offset of the hard accent shadow. 2px on grid cards so it cannot reach the

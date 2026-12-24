@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-24 sm:px-6 sm:py-32">
-      <p className="font-mono text-xs leading-none font-medium tracking-[0.08em] text-accent uppercase">
+      <p className="font-semibold text-accent">
         Error 404
       </p>
 
@@ -42,7 +42,7 @@ export default function NotFound() {
             no bloom — the glow belongs to the home hero alone. */}
         <Link
           href="/"
-          className="group inline-flex min-h-11 items-center gap-2 rounded-[var(--radius)] bg-accent px-5 py-2.5 text-[0.9375rem] font-medium text-bg transition-[translate,opacity] duration-200 ease-[var(--ease)] hover:-translate-y-px hover:opacity-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-[var(--radius)] bg-accent px-5 py-2.5 text-[0.9375rem] font-medium text-white transition-[translate,opacity] duration-200 ease-[var(--ease)] hover:-translate-y-px hover:opacity-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           Back to home
           <Icon

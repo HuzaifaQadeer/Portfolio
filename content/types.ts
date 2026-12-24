@@ -49,7 +49,7 @@ export type Project = {
   /** Omit when the dates are not known; the detail page hides the field. */
   period?: string
   /** Is the build itself done? Separate from whether anyone can reach it. */
-  status: 'finished' | 'unfinished'
+  status: 'active' | 'finished' | 'unfinished'
   /** 'hosted' means running online where someone else can reach it. */
   hosting: 'hosted' | 'not-hosted'
   flagship: boolean

@@ -14,19 +14,20 @@ export const profile: Profile = {
   cv: '/Raja-Huzaifa-Qadeer-CV.pdf',
 
   // The big accent role line in the hero, directly under the name. Keep it to two or three words.
-  headline: 'Full-Stack AI Engineer',
+  headline: 'Agentic AI and Full-Stack Developer',
 
   location: 'Islamabad, Pakistan',
 
   email: 'huzaifaqadeer13@gmail.com',
 
   summary: [
-    "I finished my BS in Software Engineering at COMSATS University Islamabad in July 2025. Since August I have worked independently with a small group of collaborators, building and running these systems for YouTube channels.",
+    'I finished my BS in Software Engineering at COMSATS University Islamabad in 2025. Since then I have worked independently, building software that makes videos for YouTube channels, and running it every day.',
+    'That work taught me most of what I know about agents: how to give them tools, how to check what they did, and when a person should decide instead.',
   ],
 
   // The hero paragraph. This is about the person, not about the projects.
   currently:
-    'I build AI systems for video. My work covers computer vision, generation pipelines and the APIs behind them, mostly in Python. I have been shipping these systems to production for YouTube channels since 2025.',
+    'I build software that runs on AI agents: multi-agent systems, the tools they use, and the web apps and Python services around them.',
 
   education: [
     {
@@ -39,16 +40,15 @@ export const profile: Profile = {
 
   experience: [
     {
-      title: 'AI Developer',
+      title: 'AI and Software Developer',
       org: 'Independent, with a small group of collaborators',
       period: 'Aug 2025 – Present',
       points: [
-        'Built the pipeline that takes a script to a finished video: storyboard, voiceover, timing alignment, footage acquisition, motion graphics, render.',
-        'Split asset acquisition and motion design into standalone services, Source IT and the Motion Graphics API, so more than one product can call them.',
-        'Operate the systems in production for YouTube channels.',
+        'Build and run shaloom, a web studio where a team of agents takes a video from a title to a finished film.',
+        'Built the services before it: footage search by image similarity, a motion graphics API and a script-to-video pipeline.',
       ],
     },
   ],
 
-  social: [],
+  social: [{ label: 'GitHub', href: 'https://github.com/HuzaifaQadeer' }],
 }

@@ -7,7 +7,6 @@ import Icon, { type IconName } from '@/components/Icon'
 import MediaGrid from '@/components/MediaGrid'
 import MetricStrip from '@/components/MetricStrip'
 import Panel, { panelClasses } from '@/components/Panel'
-import { hostingLabel, statusLabel } from '@/components/ProjectCard'
 import Reveal from '@/components/Reveal'
 import SectionHeading, { sectionTierClass } from '@/components/SectionHeading'
 import Tag from '@/components/Tag'
@@ -15,6 +14,9 @@ import { isPlaceholder, TODO_LABEL } from '@/content/placeholder'
 import { profile } from '@/content/profile'
 import { getProject, projects } from '@/content/projects'
 import type { Constraint, Decision, Project } from '@/content/types'
+
+const statusLabel: Record<Project['status'], string> = { active: 'In active development', finished: 'Finished', unfinished: 'Unfinished' }
+const hostingLabel: Record<Project['hosting'], string> = { hosted: 'Hosted', 'not-hosted': 'Not hosted' }
 
 /**
  * Reading order for prev/next: dependencies before the things that call them,
@@ -56,6 +58,7 @@ const orderedProjects: Project[] = dependencyOrder(projects)
  * marks and the word beside them carries the meaning.
  */
 const statusDotClass: Record<Project['status'], string> = {
+  active: 'bg-accent',
   finished: 'bg-muted',
   unfinished: 'bg-dim',
 }
@@ -70,7 +73,7 @@ const dashedSlotClass =
 
 /** Dependency chips are one of the few places the accent is allowed at rest. */
 const depLinkClass =
-  'inline-flex min-h-10 items-center rounded-[var(--radius)] border border-accent-line bg-accent-tint px-3 py-1.5 font-mono text-xs tracking-[0.08em] text-accent uppercase underline decoration-transparent underline-offset-4 transition-colors duration-200 ease-[var(--ease)] hover:decoration-accent'
+  'inline-flex min-h-10 items-center rounded-[var(--radius)] border border-accent-line bg-accent-tint px-3 py-1.5 text-[0.9375rem] font-semibold text-accent underline decoration-transparent underline-offset-4 transition-colors duration-200 ease-[var(--ease)] hover:decoration-accent'
 
 export function generateStaticParams(): { slug: string }[] {
   return projects.map((project) => ({ slug: project.slug }))
@@ -263,22 +266,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const hasLinksSection = project.links.length > 0 || project.repo === 'private'
 
-  // Counters are explicit, and sections are conditional, so the numbering is
-  // built from the sections this project actually renders.
-  const sections: string[] = [
-    why ? 'why' : null,
-    project.architecture ? 'architecture' : null,
-    showApproach ? 'approach' : null,
-    decisions.length > 0 ? 'decisions' : null,
-    constraints.length > 0 ? 'constraints' : null,
-    mediaItems.length > 0 ? 'media' : null,
-    project.stack.length > 0 ? 'stack' : null,
-    hasMetrics ? 'metrics' : null,
-    hasLinksSection ? 'links' : null,
-  ].filter((id): id is string => id !== null)
-
-  const sectionIndex = (id: string) => sections.indexOf(id) + 1
-
   const hasDetailSections =
     decisions.length > 0 ||
     constraints.length > 0 ||
@@ -287,7 +274,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     hasMetrics
 
   const walkthrough = `mailto:${profile.email}?subject=${encodeURIComponent(
-    `${project.name} — code walkthrough`,
+    `${project.name}: code walkthrough`,
   )}`
 
   return (
@@ -324,7 +311,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             ) : null}
 
             <Field label="Status">
-              <span className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs tracking-[0.08em] text-fg uppercase">
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] text-fg">
                 <span className="inline-flex items-center gap-2">
                   <span
                     aria-hidden="true"
@@ -376,9 +363,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Reveal as="section" className="mt-12 sm:mt-14">
             <SectionHeading
               id="why"
-              index={sectionIndex('why')}
-              tier="b"
-              eyebrow="Context"
               title="Why it exists"
             />
             <p className="mt-6 max-w-2xl text-base leading-[1.6] text-muted sm:text-[1.0625rem]">
@@ -395,9 +379,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal>
               <SectionHeading
                 id="architecture"
-                index={sectionIndex('architecture')}
-                tier="a"
-                eyebrow="Architecture"
                 title="How it is put together"
               />
               <ArchDiagram architecture={project.architecture} className="mt-8" />
@@ -412,9 +393,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal>
               <SectionHeading
                 id="approach"
-                index={sectionIndex('approach')}
-                tier="a"
-                eyebrow="Approach"
                 title="How it works"
               />
               <ul role="list" className="mt-8 max-w-2xl space-y-4">
@@ -444,9 +422,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal as="section">
               <SectionHeading
                 id="decisions"
-                index={sectionIndex('decisions')}
-                tier="b"
-                eyebrow="Decisions"
                 title="Trade-offs"
               />
               <ul role="list" className="mt-8 max-w-3xl space-y-4">
@@ -461,9 +436,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal as="section">
               <SectionHeading
                 id="constraints"
-                index={sectionIndex('constraints')}
-                tier="b"
-                eyebrow="Constraints"
                 title="Limits and how they are handled"
               />
               <dl
@@ -480,9 +452,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal as="section">
               <SectionHeading
                 id="media"
-                index={sectionIndex('media')}
-                tier="b"
-                eyebrow="Media"
                 title="What it looks like"
               />
               <MediaGrid items={mediaItems} className="mt-8" />
@@ -493,9 +462,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal as="section">
               <SectionHeading
                 id="stack"
-                index={sectionIndex('stack')}
-                tier="b"
-                eyebrow="Stack"
                 title="Built with"
               />
               <ul role="list" className="mt-8 flex flex-wrap gap-2">
@@ -512,9 +478,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal as="section">
               <SectionHeading
                 id="metrics"
-                index={sectionIndex('metrics')}
-                tier="b"
-                eyebrow="Metrics"
                 title="What is measured"
               />
               <MetricStrip metrics={project.metrics} className="mt-8" />
@@ -528,9 +491,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <div className="mx-auto w-full max-w-5xl px-5 sm:px-6">
             <SectionHeading
               id="links"
-              index={sectionIndex('links')}
-              tier="c"
-              eyebrow="Links"
               title="Where to look next"
             />
 
@@ -581,7 +541,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       ) : null}
 
       {previous || next ? (
-        <nav aria-label="More projects" className="rule-top bg-bg">
+        <nav aria-label="More projects" className="bg-bg">
           <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-6 sm:py-16">
             <div className="grid gap-4 sm:grid-cols-2">
               {previous ? (

@@ -54,3 +54,6 @@ yarn-error.log*
 # Office lock and temp files
 ~$*
 ~WRL*.tmp
+
+# the CV builder (its PDF is copied to public)
+/cv/
