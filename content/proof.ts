@@ -5,6 +5,7 @@
 export const roles = [
   { id: 'agents', label: 'Agentic AI' },
   { id: 'python', label: 'Python and automation' },
+  { id: 'data', label: 'Data analysis' },
   { id: 'fullstack', label: 'Full stack' },
   { id: 'frontend', label: 'Front end' },
   { id: 'qa', label: 'Testing and QA' },
@@ -18,7 +19,13 @@ const source = { label: 'Source IT', href: '/projects/source-it' }
 const hoop = { label: 'Hoop Master', href: '/projects/hoop-master' }
 const motion = { label: 'Motion Graphics API', href: '/projects/motion-graphics-api' }
 
+const channels = { label: 'YouTube Channel Analyzer', href: '/projects/youtube-channel-analyzer' }
+
 export const proof: Proof[] = [
+  { skill: 'Data analysis', did: 'Compared 1,697 videos from 33 YouTube channels, each with its own channel, to see what the most watched ones share. In a typical channel a tenth of the videos bring in 45% of the views, and none of the usual title tricks made a clear difference.', where: channels, tools: ['Python', 'pandas', 'NumPy', 'Matplotlib'], roles: ['data', 'python'] },
+  { skill: 'SQL', did: 'Every AI run in shaloom is saved with its tokens and cost. Queries group that by step, model, project and day, and the budget for each step comes from those numbers. The channel study uses window functions for its medians.', where: shaloom, tools: ['SQLite', 'Window functions'], roles: ['data', 'fullstack'] },
+  { skill: 'Collecting and cleaning data', did: 'Collects the titles, views and lengths of a whole channel and the transcripts of its top videos, checks for missing values and duplicates, and writes a report that compares channels side by side.', where: channels, tools: ['Python', 'FastAPI', 'JSON', 'CSV'], roles: ['data', 'python'] },
+  { skill: 'Decisions from measurements', did: 'The cut-off that accepts or rejects a clip was not guessed. A person marks real results good or bad, and precision and recall at every setting show which one to use.', where: source, tools: ['NumPy', 'Precision and recall'], roles: ['data', 'qa'] },
   { skill: 'Multi-agent systems', did: 'Director, builder, researcher and checker agents that make one film together, each with its own brief, tools and context.', where: shaloom, tools: ['Claude Agent SDK', 'Node.js'], roles: ['agents', 'python'] },
   { skill: 'Tool use and MCP', did: 'Tools that let agents run an app: start steps, read state, render frames, look at the result. A separate MCP server gives any assistant my YouTube channel analyzer.', where: shaloom, tools: ['MCP', 'Python', 'Zod'], roles: ['agents'] },
   { skill: 'Retrieval (RAG) and vector databases', did: 'Before an agent builds a scene, it searches a library of over 1,100 reusable models, sounds and lessons, by words and by meaning. The best matches go into its prompt. The model that makes the vectors runs on the computer, so a search costs nothing.', where: shaloom, tools: ['sqlite-vec', 'BGE embeddings', 'transformers.js', 'BM25'], roles: ['agents', 'fullstack'] },

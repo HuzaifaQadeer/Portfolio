@@ -294,6 +294,52 @@ export const projects: Project[] = [
   },
 
   {
+    slug: 'youtube-channel-analyzer',
+    name: 'YouTube Channel Analyzer',
+    tagline: 'Collects the public numbers of YouTube channels, compares them, and studies why some videos get watched far more than others.',
+    role: 'Solo: data collection, statistics, reports and charts',
+    period: '2026',
+    status: 'finished',
+    hosting: 'not-hosted',
+    flagship: false,
+    order: 3,
+    problem: [
+      'Before making videos for a subject, we wanted to know what already works there. Looking at channels by hand is slow, and it is easy to remember only the big hits.',
+      'This tool collects the titles, views and lengths of whole channels, with transcripts of the top videos, and writes a report on each one. A study on top of that data asks one question: what do the videos that beat their own channel have in common?',
+    ],
+    approach: [],
+    architecture: {
+      summary: 'Collected data goes into a database, gets cleaned with SQL, and is compared with pandas. The result is a short report with charts.',
+      layers: [
+        { title: 'Collect', subtitle: 'Python, FastAPI', items: ['Titles, views and lengths, and transcripts of the top videos', 'Several channels in a row', 'A web page, a command line and an MCP server for AI assistants'] },
+        { title: 'Clean', subtitle: 'SQLite, SQL', items: ['2,075 videos from 51 channels', '260 without a view count left out', 'Channels with too few videos left out', 'Medians with window functions'] },
+        { title: 'Compare', subtitle: 'pandas, NumPy', highlight: true, items: ['Each video against its own channel', 'Seven features of titles and length', '95% intervals from 5,000 resamples'] },
+        { title: 'Report', subtitle: 'Matplotlib, Markdown', items: ['Two charts and a table', 'CSV files for a spreadsheet', 'A section on how far to trust it'] },
+      ],
+    },
+    decisions: [
+      { choice: 'Compare each video with its own channel', alternative: 'Compare raw view counts', rationale: 'The channels differ enormously in size. On raw views, the biggest channels would decide every answer. Divided by the channel’s median, a small channel counts as much as a big one.' },
+      { choice: 'Resample whole channels', alternative: 'Treat all 1,697 videos as separate', rationale: 'Videos from one channel share an audience and a style. Counting them as separate makes the result look more certain than it is.' },
+      { choice: 'Report that nothing stood out', alternative: 'Show the biggest number as a finding', rationale: 'Videos with a number in the title got 0.77 times the usual views, but the range runs from 0.54 to 1.06. That is not clear enough to call a rule.' },
+    ],
+    constraints: [
+      { limit: 'Most videos came without an upload date, and older videos have had more time to collect views.', mechanism: 'Position in the channel’s list stands in for age, and its effect is shown beside the others.' },
+      { limit: 'The channels were picked by hand and most are about history.', mechanism: 'The report says so. The result should not be used for other subjects.' },
+    ],
+    stack: ['Python', 'pandas', 'SQL', 'NumPy', 'Matplotlib', 'SQLite', 'FastAPI', 'MCP'],
+    metrics: [
+      { label: 'Videos collected', value: '2,075' },
+      { label: 'Channels', value: '51' },
+      { label: 'Views from the top 10% of videos in a typical channel', value: '45%' },
+    ],
+    media: [
+      { kind: 'image', src: '/channel-analyzer/features.webp', alt: 'Chart of seven title and length features with their ranges. Every range crosses the line for no difference.', caption: 'Each dot is the typical effect inside a channel and each bar is the 95% range. All of them cross 1.0, so none is a clear difference.' },
+      { kind: 'image', src: '/channel-analyzer/spread.webp', alt: 'Histogram of views compared with the channel’s median video. Most are near 1x, with a long tail to the right.', caption: 'Most videos do about as well as usual for their channel. 18% get three times that or more.' },
+    ],
+    links: [],
+    repo: 'private',
+  },
+  {
     slug: 'motion-graphics-api',
     name: 'Motion Graphics API',
     tagline: '80+ hand-built motion-graphics components, tested one by one and served behind an API.',
@@ -301,7 +347,7 @@ export const projects: Project[] = [
     status: 'finished',
     hosting: 'not-hosted',
     flagship: true,
-    order: 3,
+    order: 4,
     problem: [
       'Every video needed the same visual vocabulary — maps, animated typography, charts, parallax, diagrams, camera moves — and I kept rebuilding pieces of it inside whichever project needed it that week.',
       'The components are now built once and served behind an API that any pipeline can call.',
@@ -398,7 +444,7 @@ export const projects: Project[] = [
     status: 'unfinished',
     hosting: 'not-hosted',
     flagship: true,
-    order: 4,
+    order: 5,
     problem: [
       'MotionGen AI stops and waits for a person to review every scene.',
       'Documentary Studio runs the same shape of pipeline with no review gate anywhere, for formats where run count matters more than a second pass.',
@@ -498,7 +544,7 @@ export const projects: Project[] = [
     status: 'finished',
     hosting: 'not-hosted',
     flagship: false,
-    order: 5,
+    order: 6,
     problem: [
       'Personal basketball coaching is expensive and scarce, and the apps filling that gap mostly ship a drill library.',
       'Hoop Master was our final year project at COMSATS University Islamabad: a player records a drill or a shooting rep and gets back a scored assessment of their form.',
@@ -647,7 +693,7 @@ export const projects: Project[] = [
     status: 'unfinished',
     hosting: 'not-hosted',
     flagship: false,
-    order: 6,
+    order: 7,
     problem: [
       'Generated shots in these pipelines run through a third-party video API, so the serving stack behind them is not mine to tune.',
       'Self-hosting moves that onto infrastructure I control. This one is in progress: I am optimizing inference, not reporting a result.',

@@ -125,7 +125,7 @@ export default function HomePage() {
 
       <section id="contact" data-tone className="band dark">
         <div className="wrap">
-          <h2 className="display max-w-4xl">I am looking for roles in agentic AI, Python, automation and full-stack work.</h2>
+          <h2 className="display max-w-4xl">I am looking for roles in agentic AI, Python, automation, data analysis and full-stack work.</h2>
           <p className="mt-10">
             <a href={`mailto:${profile.email}`} className="link font-display text-[clamp(1.25rem,3.4vw,2.5rem)] font-semibold break-all">
               {profile.email}

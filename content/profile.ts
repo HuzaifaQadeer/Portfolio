@@ -46,6 +46,7 @@ export const profile: Profile = {
       points: [
         'Build and run shaloom, a desktop studio where a team of agents takes a video from a title to a finished film.',
         'Built the services before it: footage search by image similarity, a motion graphics API and a script-to-video pipeline.',
+        'Collect and analyse channel data to decide what to make next: views, video lengths and titles across 51 channels.',
       ],
     },
   ],
