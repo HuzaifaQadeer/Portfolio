@@ -1,0 +1,106 @@
+[
+ {
+  "question": "How do the agents in shaloom check their own work?",
+  "hits": [
+   {
+    "project": "shaloom",
+    "title": "shaloom",
+    "heading": "The agents",
+    "text": "Each agent is a separate Claude session with its own brief and tools.\n\n- The director plans the film, starts steps and hands out work.\n- The builder writes the scenes as code. For long films it has chapter builders that work at the same time.\n- The researcher finds facts and sources.\n- The checker looks at rendered frames and reports faults. It never saw the plan.\n- The sound designer chooses and mixes effects and music.",
+    "score": 0.765
+   },
+   {
+    "project": "shaloom",
+    "title": "shaloom",
+    "heading": "The agents > Evaluation and review",
+    "text": "After a film is built, a second agent reviews it against a list of faults. What it finds is written back into the instructions, so the next film does not repeat the mistake. Programs also check for frozen frames, black pictures, sliding feet and labels that overlap.",
+    "score": 0.729
+   },
+   {
+    "project": "shaloom",
+    "title": "shaloom",
+    "heading": "The agents > Tools through MCP",
+    "text": "The agents act on the app through MCP tools built with the Claude Agent SDK. With these tools an agent can create a video, run a step, read the state of a film, render frames and send a message to the builder.",
+    "score": 0.696
+   }
+  ]
+ },
+ {
+  "question": "How does Source IT find the right moment in a video?",
+  "hits": [
+   {
+    "project": "source-it",
+    "title": "Source IT",
+    "heading": "Overview",
+    "text": "Source IT is one API for sourcing footage and other assets across licensed and public-domain libraries. Sourcing b-roll by hand for one video took close to a day: several libraries searched in turn, licences checked one at a time and credits tracked by hand. Source IT turns that into a single request. It can also take a whole script or a scene JSON file, find footage for every scene, check each match with a vision model and cut the exact moment.\n\nIt is a solo project: the API, the queueing layer and the front end. The build is finished. It was deployed on AWS and is not online at the moment. The repository is private.",
+    "score": 0.754
+   },
+   {
+    "project": "source-it",
+    "title": "Source IT",
+    "heading": "From a script to cut clips > When nothing matches",
+    "text": "If no candidate passes, the beat is reformulated and searched again, and after that the system falls back to an image. A weak match is flagged as low confidence. If there is still nothing suitable, the scene is reported as `nothing_found` instead of being filled with a wrong clip.",
+    "score": 0.736
+   },
+   {
+    "project": "source-it",
+    "title": "Source IT",
+    "heading": "From a script to cut clips",
+    "text": "Each scene is turned into one or more beats. A beat is a concrete, filmable shot concept in the vocabulary of stock libraries, with a few alternative angles. Claude does this step and translates abstract narration such as \"economic growth\" into something that can be found, such as \"stock-market ticker\".\n\nThe default streaming engine then works scene by scene:\n\n1. Acquire: search the sources widely for the beat and a couple of alternative angles, and download only the top one or two results for each phrasing.\n2. Recall: split each video into shots with PySceneDetect, embed the keyframes and the beat text with SigLIP 2, and rank the shots by similarity.",
+    "score": 0.681
+   }
+  ]
+ },
+ {
+  "question": "How are duplicate clips handled across libraries?",
+  "hits": [
+   {
+    "project": "source-it",
+    "title": "Source IT",
+    "heading": "From a script to cut clips > Shared index",
+    "text": "All scenes use one shared index, so footage pulled for one scene can serve another. Scenes are processed in parallel, and the number of workers can be set on the command line.",
+    "score": 0.72
+   },
+   {
+    "project": "source-it",
+    "title": "Source IT",
+    "heading": "How it works > Deduplication",
+    "text": "Results are deduplicated across providers, so one asset that turns up in three libraries collapses into one result.",
+    "score": 0.716
+   },
+   {
+    "project": "source-it",
+    "title": "Source IT",
+    "heading": "Design decisions > One response shape for every provider",
+    "text": "The alternative was to pass each library's native response straight to the caller. With one shape, callers never branch on which library a clip came from. The cost is that provider-specific fields are dropped, and a new library cannot be used until an adapter is written for it.",
+    "score": 0.704
+   }
+  ]
+ },
+ {
+  "question": "How does Hoop Master score a player’s form?",
+  "hits": [
+   {
+    "project": "hoop-master",
+    "title": "Hoop Master",
+    "heading": "Overview",
+    "text": "Hoop Master is AI-assisted basketball training. A player records a drill or a shooting rep in a mobile app, uploads it, and gets back a scored assessment of their form. Personal coaching is expensive and scarce, and the apps that fill the gap mostly ship a drill library.",
+    "score": 0.818
+   },
+   {
+    "project": "hoop-master",
+    "title": "Hoop Master",
+    "heading": "Design decisions > Score the movement over time",
+    "text": "The alternative was to score individual frames and average the result. Form metrics come from the landmark sequence, so a rep is judged as a movement rather than as a pose. The cost is that a noisy or dropped stretch of frames corrupts the whole attempt instead of one frame of it.",
+    "score": 0.728
+   },
+   {
+    "project": "hoop-master",
+    "title": "Hoop Master",
+    "heading": "App features",
+    "text": "Besides video analysis, the app has training courses with skill levels and completion history, a coaching chatbot, a community feed with challenges and leaderboards, an athlete portfolio that can be public or private, and free and premium subscriptions. An admin dashboard covers content moderation, challenge management and analytics.",
+    "score": 0.71
+   }
+  ]
+ }
+]

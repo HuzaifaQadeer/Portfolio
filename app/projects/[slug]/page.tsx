@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ArchDiagram from '@/components/ArchDiagram'
+import AskDemo from '@/components/AskDemo'
 import Breadcrumb, { BackLink, projectCrumbs } from '@/components/Breadcrumb'
 import Icon, { type IconName } from '@/components/Icon'
 import MediaGrid from '@/components/MediaGrid'
@@ -413,6 +414,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               </ul>
             </Reveal>
           </div>
+        </section>
+      ) : null}
+
+      {project.slug === 'ask-my-work' ? (
+        <section aria-labelledby="try" className="mx-auto w-full max-w-5xl px-5 pt-20 sm:px-6">
+          <SectionHeading id="try" title="Try the search" description="It runs in your browser and shows the passages the agent would read." className="mb-10" />
+          <AskDemo pages={projects.map((p) => p.slug)} />
         </section>
       ) : null}
 

@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import AskDemo from '@/components/AskDemo'
 import Films from '@/components/Films'
 import Skills from '@/components/Skills'
 import Story from '@/components/story/Story'
@@ -68,6 +69,20 @@ export default function HomePage() {
           <h2 className="display max-w-3xl">What I can do, and where I did it</h2>
           <p className="lead mt-5 mb-10">Pick the role you are hiring for.</p>
           <Skills />
+        </div>
+      </section>
+
+      <section id="ask" data-tone className="band !pt-0">
+        <div className="wrap">
+          <h2 className="display max-w-3xl">Ask my projects a question</h2>
+          <p className="lead mt-5 mb-12">
+            This is the search half of{' '}
+            <Link href="/projects/ask-my-work" className="link">
+              Ask My Work
+            </Link>
+            . It compares the meaning of your question with my project notes, inside your browser.
+          </p>
+          <AskDemo pages={projects.map((p) => p.slug)} />
         </div>
       </section>
 
