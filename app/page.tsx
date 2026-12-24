@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import AskDemo from '@/components/AskDemo'
 import Films from '@/components/Films'
 import Skills from '@/components/Skills'
 import Story from '@/components/story/Story'
@@ -8,7 +7,7 @@ import { profile } from '@/content/profile'
 import { projects } from '@/content/projects'
 import { films } from '@/content/story'
 
-const earlier = [...projects].filter((p) => p.slug !== 'shaloom' && p.slug !== 'ask-my-work').sort((a, b) => a.order - b.order)
+const earlier = [...projects].filter((p) => p.slug !== 'shaloom').sort((a, b) => a.order - b.order)
 
 export default function HomePage() {
   return (
@@ -46,10 +45,10 @@ export default function HomePage() {
             <h2 className="display">shaloom is the studio behind them</h2>
             <div>
               <p className="lead">
-                My main project: a web app where a team of agents takes a video from a title to a finished film. You can watch each step, talk to the agents, change a shot, or let it run by itself.
+                My main project: a desktop app where a team of agents takes a video from a title to a finished film. You can watch each step, talk to the agents, change a shot, or let it run by itself.
               </p>
               <p className="mt-4 max-w-xl leading-relaxed text-faint">
-                I built the web studio, the director and review agents, and the newer film styles, on top of an existing video engine.
+                I built the studio, the director and review agents, and the newer film styles, on top of an existing video engine. It runs on the desktop because the 3D scenes render on the computer’s own graphics card.
               </p>
               <Link href="/projects/shaloom" className="button mt-7">
                 Read how it works
@@ -72,25 +71,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="ask" data-tone className="band !pt-0">
-        <div className="wrap">
-          <h2 className="display max-w-3xl">Ask my projects a question</h2>
-          <p className="lead mt-5 mb-12">
-            This is the search half of{' '}
-            <Link href="/projects/ask-my-work" className="link">
-              Ask My Work
-            </Link>
-            . It compares the meaning of your question with my project notes, inside your browser.
-          </p>
-          <AskDemo pages={projects.map((p) => p.slug)} />
-        </div>
-      </section>
-
       <section id="projects" data-tone className="band bg-bg-raised">
         <div className="wrap">
           <h2 className="display max-w-3xl">Earlier projects</h2>
           <p className="lead mt-5">
-            Finished or paused, and no longer hosted. Each page explains the design and the decisions behind it.
+            Finished or paused, and no longer hosted. Each page explains the design and the decisions behind it. Most of my code is in private repositories. If you would like to see some of it,{' '}<a href={`mailto:${profile.email}?subject=${encodeURIComponent('Code from your projects')}`} className="link">email me</a>.
           </p>
           <ul className="mt-12 border-t border-border">
             {earlier.map((p) => (
@@ -140,7 +125,7 @@ export default function HomePage() {
 
       <section id="contact" data-tone className="band dark">
         <div className="wrap">
-          <h2 className="display max-w-4xl">I am open to entry-level roles in agentic AI, Python, automation and full-stack work.</h2>
+          <h2 className="display max-w-4xl">I am looking for roles in agentic AI, Python, automation and full-stack work.</h2>
           <p className="mt-10">
             <a href={`mailto:${profile.email}`} className="link font-display text-[clamp(1.25rem,3.4vw,2.5rem)] font-semibold break-all">
               {profile.email}
@@ -159,6 +144,7 @@ export default function HomePage() {
             ))}
           </div>
           <p className="mt-6 text-muted">{profile.location}</p>
+          <p className="mt-10 max-w-xl leading-relaxed text-muted">You can also email me to see code from a private project, or to know more about the YouTube channels I work on.</p>
         </div>
       </section>
     </>

@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ArchDiagram from '@/components/ArchDiagram'
-import AskDemo from '@/components/AskDemo'
 import Breadcrumb, { BackLink, projectCrumbs } from '@/components/Breadcrumb'
 import Icon, { type IconName } from '@/components/Icon'
 import MediaGrid from '@/components/MediaGrid'
@@ -13,7 +12,7 @@ import SectionHeading, { sectionTierClass } from '@/components/SectionHeading'
 import Tag from '@/components/Tag'
 import { isPlaceholder, TODO_LABEL } from '@/content/placeholder'
 import { profile } from '@/content/profile'
-import { getProject, projects } from '@/content/projects'
+import { getProject, overviewRepo, overviewRepos, projects } from '@/content/projects'
 import type { Constraint, Decision, Project } from '@/content/types'
 
 const statusLabel: Record<Project['status'], string> = { active: 'In active development', finished: 'Finished', unfinished: 'Unfinished' }
@@ -275,7 +274,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     hasMetrics
 
   const walkthrough = `mailto:${profile.email}?subject=${encodeURIComponent(
-    `${project.name}: code walkthrough`,
+    `${project.name}: the code`,
   )}`
 
   return (
@@ -417,13 +416,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </section>
       ) : null}
 
-      {project.slug === 'ask-my-work' ? (
-        <section aria-labelledby="try" className="mx-auto w-full max-w-5xl px-5 pt-20 sm:px-6">
-          <SectionHeading id="try" title="Try the search" description="It runs in your browser and shows the passages the agent would read." className="mb-10" />
-          <AskDemo pages={projects.map((p) => p.slug)} />
-        </section>
-      ) : null}
-
       {hasDetailSections ? (
         <div className="mx-auto w-full max-w-5xl space-y-16 px-5 py-20 sm:space-y-20 sm:px-6 sm:py-24">
           {decisions.length > 0 ? (
@@ -533,14 +525,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <p className="mt-8 flex max-w-2xl items-start gap-2.5 text-sm leading-[1.5] text-muted">
                 <Icon name="lock" className="mt-0.5 size-4 text-faint" />
                 <span>
-                  The repository is private.{' '}
+                  {project.repoNote ?? 'The code is in a private repository.'}{' '}
                   <a
                     href={walkthrough}
                     className="text-fg underline decoration-dim underline-offset-4 transition-colors duration-200 ease-[var(--ease)] hover:decoration-accent"
                   >
-                    Ask for a walkthrough
+                    {project.repoNote ? 'Email me for a walkthrough' : 'Email me to see some of it'}
                   </a>
                   .
+                  {overviewRepos ? (
+                    <>
+                      {' '}
+                      <a href={overviewRepo(project.slug)} className="link">
+                        See the public overview on GitHub
+                      </a>
+                      .
+                    </>
+                  ) : null}
                 </span>
               </p>
             ) : null}

@@ -27,7 +27,7 @@ export const profile: Profile = {
 
   // The hero paragraph. This is about the person, not about the projects.
   currently:
-    'I build software that runs on AI agents: multi-agent systems, the tools they use, and the web apps and Python services around them.',
+    'I build software that runs on AI agents: multi-agent systems, the tools they use, and the apps and Python services around them.',
 
   education: [
     {
@@ -44,7 +44,7 @@ export const profile: Profile = {
       org: 'Independent, with a small group of collaborators',
       period: 'Aug 2025 – Present',
       points: [
-        'Build and run shaloom, a web studio where a team of agents takes a video from a title to a finished film.',
+        'Build and run shaloom, a desktop studio where a team of agents takes a video from a title to a finished film.',
         'Built the services before it: footage search by image similarity, a motion graphics API and a script-to-video pipeline.',
       ],
     },

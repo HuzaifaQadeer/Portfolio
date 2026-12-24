@@ -8,12 +8,16 @@ import type { Architecture, Project } from './types'
  * Media files live in /public and are referenced by path.
  */
 
+/** Turn on once the public overview repositories exist on GitHub: every project page then links to its own. */
+export const overviewRepos = false
+export const overviewRepo = (slug: string) => `https://github.com/HuzaifaQadeer/${slug}-overview`
+
 export const projects: Project[] = [
   {
     slug: 'shaloom',
     name: 'shaloom',
-    tagline: 'A web studio where a team of AI agents takes a video from a title to a finished film.',
-    role: 'I built the web studio, the agent workflow and the newer film styles, on top of an existing video engine.',
+    tagline: 'A desktop studio where a team of AI agents takes a video from a title to a finished film.',
+    role: 'I built the studio, the agent workflow and the newer film styles, on top of an existing video engine.',
     period: 'Nov 2026 to present',
     status: 'active',
     hosting: 'not-hosted',
@@ -25,15 +29,16 @@ export const projects: Project[] = [
     ],
     approach: [],
     architecture: {
-      summary: 'A React front end talks to a Node server over HTTP and WebSocket. The server runs each agent as its own Claude session and gives it tools through MCP.',
+      summary: 'An Electron desktop app. Its React screens talk to a Node server on the same computer over HTTP and WebSocket. The server runs each agent as its own Claude session and gives it tools through MCP.',
       layers: [
-        { title: 'Studio', subtitle: 'React 19, TypeScript, Tailwind CSS', items: ['Editor with preview and timeline', 'Agent chats that stream live', 'Script, style and thumbnail screens', 'Cost cards to approve paid work'] },
+        { title: 'Studio', subtitle: 'Electron, React 19, TypeScript, Tailwind CSS', items: ['Editor with preview and timeline', 'Agent chats that stream live', 'Script, style and thumbnail screens', 'Cost cards to approve paid work'] },
         { title: 'Server', subtitle: 'Node.js, SQLite, WebSocket', items: ['Steps with saved state, so a crash resumes', 'Render queue shared by all films', 'Memory guard for the whole app', 'One place for every paid call'] },
         { title: 'Agents', subtitle: 'Claude Agent SDK and MCP tools', highlight: true, items: ['Director plans and hands out steps', 'Builder writes scenes as code, with chapter builders', 'Researcher finds facts and sources', 'Checker looks at frames and reports faults', 'Sound designer mixes effects and music'] },
+        { title: 'Library', subtitle: 'Embeddings, sqlite-vec, SQLite full-text search', items: ['Over 1,100 reusable models, sounds, recipes and lessons', 'Found by words and by meaning', 'The best matches go into the agent’s prompt', 'A finished film adds what it learned'] },
         { title: 'Drawing and sound', subtitle: 'three.js, canvas, Blender, FFmpeg', items: ['2D graphics, maps and 3D scenes', 'Voice timing for every word', 'Checks for frozen frames and sliding feet', 'Final mix and export'] },
       ],
     },
-    stack: ['TypeScript', 'React 19', 'Node.js', 'Claude Agent SDK', 'MCP', 'SQLite', 'WebSocket', 'three.js', 'Blender', 'FFmpeg', 'Python'],
+    stack: ['Electron', 'TypeScript', 'React 19', 'Node.js', 'Claude Agent SDK', 'MCP', 'SQLite', 'sqlite-vec', 'transformers.js', 'WebSocket', 'three.js', 'Blender', 'FFmpeg', 'Python'],
     metrics: [],
     media: [
       { kind: 'image', src: '/shaloom/editor.webp', alt: 'The shaloom editor with steps, preview, agent chat and timeline.', caption: 'The editor: steps on the left, the film in the middle, the agent on the right.' },
@@ -43,7 +48,10 @@ export const projects: Project[] = [
     ],
     links: [],
     repo: 'private',
+    repoNote: 'The code is private, and so are the skill files its agents work from.',
     decisions: [
+      { choice: 'A desktop app', alternative: 'A hosted web app', rationale: 'Blender and three.js scenes render on the computer’s own graphics card, and large footage files stay on its disk. A hosted version would need rented graphics cards. The screens and the server are web technology, so a web version stays possible.' },
+      { choice: 'Search by words and by meaning', alternative: 'Vector search alone', rationale: 'Agents mostly search with the exact keywords, where word search is stronger. A person asks in other words, where vectors are. In a small test of 28 such questions the combined search found the right entry 20 times and word search 14 times.' },
       { choice: 'Several agents with narrow jobs', alternative: 'One agent that does everything', rationale: 'A builder that also reviews its own scenes tends to approve them. A checker that never saw the plan finds faults the builder missed.' },
       { choice: 'Scenes written as code', alternative: 'Generated video clips', rationale: 'Code can be corrected: a wrong border or date is one line to change, and the next render is exact. There is also no fee for each second of film.' },
       { choice: 'A clean conversation for each phase', alternative: 'One conversation for the whole film', rationale: 'Long conversations get slow and expensive. Each phase starts from a short written summary and has its own token budget.' },
@@ -52,46 +60,6 @@ export const projects: Project[] = [
       { limit: 'Agents can spend real money', mechanism: 'Paid actions stop at a card that shows the price. Nothing is bought until a person approves it.' },
       { limit: 'One laptop does the rendering', mechanism: 'A memory guard holds the whole app under a set limit, and all renders share one queue.' },
       { limit: 'A film can take hours', mechanism: 'Every step saves its result, so work continues from the last finished step after a crash or restart.' },
-    ],
-  },
-  {
-    slug: 'ask-my-work',
-    name: 'Ask My Work',
-    tagline: 'An agent that answers questions about my projects from my own notes, and shows its sources.',
-    role: 'Solo: search, agent, API and evaluation',
-    period: 'December 2026',
-    status: 'finished',
-    hosting: 'not-hosted',
-    flagship: false,
-    order: 0.2,
-    problem: [
-      'A language model asked about my work will happily invent an answer.',
-      'This agent may only use passages it found in the notes. Code checks its citations, and when the notes hold no answer it says so.',
-    ],
-    approach: [],
-    architecture: {
-      summary: 'A LangGraph workflow around a Qdrant search. The model makes decisions at fixed points and plain code checks them.',
-      layers: [
-        { title: 'Index', subtitle: 'Python, fastembed, Qdrant', items: ['Splits notes by heading', 'Dense vectors and BM25 keywords', 'Embeds only passages that changed'] },
-        { title: 'Search', subtitle: 'Hybrid, then a reranker', items: ['Joins both result lists by rank', 'A small cross-encoder reorders the best ones'] },
-        { title: 'Agent', subtitle: 'LangGraph', highlight: true, items: ['Grades each passage for the question', 'Rewrites a weak question, at most twice', 'Answers only from the passages it kept', 'Sends back an answer with a missing or false citation'] },
-        { title: 'Ways in', subtitle: 'FastAPI, MCP, command line', items: ['API that streams each step', 'MCP server for other assistants', 'The search demo on this site'] },
-      ],
-    },
-    stack: ['Python', 'LangGraph', 'Qdrant', 'fastembed', 'FastAPI', 'MCP', 'Claude', 'pytest', 'transformers.js'],
-    metrics: [
-      { label: 'Recall at 5, vectors only', value: '0.97' },
-      { label: 'Recall at 5, hybrid', value: '0.95' },
-      { label: 'Mean reciprocal rank, vectors only', value: '0.77' },
-      { label: 'Mean reciprocal rank, hybrid', value: '0.81' },
-    ],
-    media: [],
-    links: [],
-    repo: 'private',
-    decisions: [
-      { choice: 'Hybrid search', alternative: 'Vectors only', rationale: 'Vectors find other wordings and keywords find exact names. On 32 test questions, adding keywords moved the right passage up for six and down for four.' },
-      { choice: 'Measure the reranker', alternative: 'Assume it helps', rationale: 'It improved five questions, made four worse and added about half a second. On a collection of 86 passages, hybrid search alone is enough.' },
-      { choice: 'Check citations in code', alternative: 'Trust the model to cite well', rationale: 'Code can prove that a cited passage exists and was given to the model. It cannot prove that the passage supports the sentence, so that remains the known limit.' },
     ],
   },
   {
