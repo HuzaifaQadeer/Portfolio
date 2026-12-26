@@ -16,8 +16,8 @@ export const projects: Project[] = [
     slug: 'shaloom',
     name: 'shaloom',
     tagline: 'A desktop studio where a team of AI agents takes a video from a title to a finished film.',
-    role: 'I built the studio, the agent workflow and the newer film styles, on top of an existing video engine.',
-    period: 'Nov 2026 to present',
+    role: 'I designed and built the desktop studio, the agent workflow and the film styles shown on this site.',
+    period: 'Aug 2026 to present, first tried in mid 2025',
     status: 'active',
     hosting: 'not-hosted',
     flagship: true,
@@ -25,6 +25,7 @@ export const projects: Project[] = [
     problem: [
       'A good documentary needs a script, a voice, pictures, maps, sound and many checks. One long prompt cannot do that, and a chain of fixed scripts cannot fix its own mistakes.',
       'shaloom gives each job to an agent with its own tools and brief, keeps the work in steps a person can see and redo, and checks the result by looking at the rendered frames.',
+      'I first tried this idea in mid 2025, with Qwen models as the agents. The results were not good enough to use. In August 2026 I started building it as a real product, and when Claude Opus 5.5 came out the editing got much better.',
     ],
     approach: [],
     architecture: {
@@ -158,14 +159,14 @@ export const projects: Project[] = [
       {
         kind: 'video',
         src: '/motiongen-ai/sample-1.mp4',
-        poster: '/motiongen-ai/sample-1-poster.jpg',
+        poster: '/motiongen-ai/sample-1-poster.webp',
         alt: 'Sample video made with MotionGen AI: a short history documentary about Project Acoustic Kitty',
         caption: 'Sample output: history documentary',
       },
       {
         kind: 'video',
         src: '/motiongen-ai/sample-2.mp4',
-        poster: '/motiongen-ai/sample-2-poster.jpg',
+        poster: '/motiongen-ai/sample-2-poster.webp',
         alt: 'Sample video made with MotionGen AI: a gardening explainer',
         caption: 'Sample output: gardening explainer',
       },
@@ -632,7 +633,7 @@ export const projects: Project[] = [
       {
         kind: 'video',
         src: '/hoop-master/mobile-app.mp4',
-        poster: '/hoop-master/mobile-app-poster.jpg',
+        poster: '/hoop-master/mobile-app-poster.webp',
         alt: 'Hoop Master mobile app walkthrough: sign-up, drills, pose-based dribbling analysis and shooting analysis results',
         caption: 'Mobile app walkthrough, including pose-based drill and shooting analysis',
         aspect: 'portrait',
@@ -640,7 +641,7 @@ export const projects: Project[] = [
       {
         kind: 'video',
         src: '/hoop-master/admin-panel.mp4',
-        poster: '/hoop-master/admin-panel-poster.jpg',
+        poster: '/hoop-master/admin-panel-poster.webp',
         alt: 'Hoop Master admin panel walkthrough: growth and revenue charts, community moderation and account settings',
         caption: 'Admin panel walkthrough',
       },

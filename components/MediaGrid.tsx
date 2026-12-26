@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import FilmPlayer from '@/components/FilmPlayer'
 import LiteYouTube from '@/components/LiteYouTube'
 import { panelFrameClass, panelFrameInnerClass } from '@/components/Panel'
 import type { MediaItem } from '@/content/types'
@@ -7,8 +8,8 @@ import type { MediaItem } from '@/content/types'
  * Project media: recordings first, then screenshots.
  *
  * Videos use native controls and never autoplay. The samples carry voiceover, so
- * they need sound, and with preload="none" nothing is downloaded until the viewer
- * presses play. Screenshots use object-contain so a UI is never cropped, and each
+ * they need sound. Each one is stored in several sizes and the player picks the one
+ * that suits the screen and the line (filmSource.ts). Screenshots use object-contain so a UI is never cropped, and each
  * one links to the full-size file because the grid shows them small.
  */
 
@@ -68,13 +69,10 @@ export default function MediaGrid({
                   <LiteYouTube id={item.id} title={item.title} />
                 ) : item.kind === 'video' ? (
                   <div className={panelFrameClass}>
-                    <video
-                      src={item.src}
+                    <FilmPlayer
+                      name={item.src.replace(/\.mp4$/, '')}
                       poster={item.poster}
-                      controls
-                      playsInline
-                      preload="none"
-                      aria-label={item.alt}
+                      label={item.alt}
                       className={cx(
                         'block w-full rounded-[calc(var(--radius)-1px)] bg-black object-contain',
                         aspectClass(item.aspect),

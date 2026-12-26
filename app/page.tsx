@@ -48,7 +48,7 @@ export default function HomePage() {
                 My main project: a desktop app where a team of agents takes a video from a title to a finished film. You can watch each step, talk to the agents, change a shot, or let it run by itself.
               </p>
               <p className="mt-4 max-w-xl leading-relaxed text-faint">
-                I built the studio, the director and review agents, and the newer film styles, on top of an existing video engine. It runs on the desktop because the 3D scenes render on the computer’s own graphics card.
+                I designed and built the desktop studio, the agent workflow and the film styles you see above. It runs on the desktop because the 3D scenes render on the computer’s own graphics card.
               </p>
               <Link href="/projects/shaloom" className="button mt-7">
                 Read how it works

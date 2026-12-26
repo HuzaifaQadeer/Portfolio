@@ -458,6 +458,34 @@ h3 {
   }
 }
 
+/* a touch screen: one swipe is one step, the page stops at each of them, and Story.tsx plays the picture there by itself */
+.story-stop {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  .story {
+    --step: max(38svh, 15rem);
+    height: calc(100svh + 4.15 * var(--step));
+  }
+  .story-stop {
+    display: block;
+    position: absolute;
+    top: calc(var(--stop) * var(--step));
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .story-still {
+    height: auto;
+  }
+}
+
 /* less motion, or no 3D: the same words beside a still of the film */
 .story-still {
   height: auto;
